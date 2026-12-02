@@ -1,0 +1,342 @@
+/* Stránka /treningy.
+   Importuje ju app/(frontend)/treningy/page.tsx a landing stránky [slug] (hlavička .ph, .sec-cta,
+   .sec-text — rozdelenie podľa blokov je B3). .sec-head, .ticket, .faq a .cta-band sú
+   v components.css, .tag a .opt v ui.css. */
+
+/* ---------- Hlavička .ph (.ph, .crumb, .tt-bar, .tt-filters sú v subpage.css) ---------- */
+.ph-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 56px;
+  align-items: end;
+}
+.ph-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.ph-lede {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.4;
+  max-width: 640px;
+}
+.ph-btns {
+  margin-top: 8px;
+}
+.ph-stats {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.ph-stats .m {
+  margin-top: 8px;
+}
+.ph-pic {
+  margin: 0;
+}
+.ph-pic img {
+  width: 100%;
+  aspect-ratio: 3 / 2; /* záber je 16 : 9 — výrez 4 : 5 ho zväčšoval do rozmazania */
+  object-fit: cover;
+}
+.ph-pic figcaption {
+  margin-top: 10px;
+}
+
+/* ---------- Odsadenia sekcií (inline v návrhu, rovnaké aj na mobile) ---------- */
+.sec-groups,
+.sec-rounds {
+  padding-top: 110px;
+  padding-bottom: 120px;
+}
+.sec-tt {
+  padding-top: 40px;
+  padding-bottom: 130px;
+  /* „Pozrieť rozvrh ↓“: eyebrow pristane tesne pod navom (návrh ho schoval pod nav). */
+  scroll-margin-top: calc(var(--nav-h) - 40px);
+}
+.sec-prices,
+.sec-visit,
+.sec-faq,
+.sec-text {
+  padding-top: 40px;
+  padding-bottom: 120px;
+}
+.sec-cta {
+  padding-bottom: 120px;
+}
+
+/* ---------- 01 Skupiny ---------- */
+/* Skupiny bez rámčekov (2026-11-15): vlasová linka hore a vzduch medzi stĺpcami. */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 32px;
+}
+.grp {
+  padding: 26px 0 40px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 300px;
+  transition: border-color 0.3s ease;
+}
+.grp:hover {
+  border-top-color: var(--bone);
+}
+.grp-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.grp-desc,
+.step-p {
+  font-size: var(--tx-s);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.grp-when {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- 02 Rozvrh ---------- */
+.tt-head {
+  margin-bottom: 32px;
+}
+.tt-days {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tt-days {
+  display: none;
+}
+.tt {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+}
+.day-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 2px 12px;
+  border-bottom: 1px solid var(--line-strong);
+}
+/* Dnešný deň (.is-today, po hydratácii) — jediná červená linka v rozvrhu. */
+.day.is-today .day-h {
+  border-bottom-color: var(--accent);
+}
+.day.is-today .day-h .d {
+  color: #fff;
+}
+/* Sviatok v aktuálnom týždni — mimo návrhu, v štýle .m */
+.day-note {
+  padding: 10px 2px 4px;
+}
+/* Bunky bez rámčekov (2026-11-15): riadky oddeľuje vlasová linka. */
+.slot {
+  border-bottom: 1px solid var(--line);
+  padding: 13px 2px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition:
+    opacity 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s var(--ease-out-gg);
+}
+/* Kurz pre začiatočníkov — vstupná brána, drobná červená bodka pri názve. */
+.slot[data-cat='zac'] .slot-n::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.15em;
+}
+.slot.is-dim {
+  opacity: 0.16;
+}
+.slot.is-hit {
+  border-color: rgba(236, 231, 221, 0.6);
+}
+.slot-t {
+  font-family: var(--f-mono);
+  font-size: 20px; /* mono čas, nie text — mimo --tx-* */
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.slot-n {
+  font-size: var(--tx-s);
+  line-height: 1.25;
+}
+.slot-c {
+  font-size: 11px;
+}
+.day-none {
+  padding: 14px 2px;
+}
+.gg .tt-note {
+  font-size: var(--tx-s);
+  line-height: 1.5;
+  color: var(--mute);
+  margin-top: 22px; /* prebije .gg p { margin: 0 } (návrh: inline štýl) */
+}
+
+/* ---------- 03 Štyri kolá ---------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.step img {
+  width: 100%;
+  aspect-ratio: 4 / 3; /* zábery 16 : 9 — menší výrez, menej zväčšenia */
+  object-fit: cover;
+}
+
+/* ---------- 04 Cenník ---------- */
+.prices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ---------- 05 Prídeš prvýkrát? ---------- */
+.visit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+}
+.visit-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.check li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--tx);
+  line-height: 1.45;
+}
+
+/* ---------- 06 FAQ ---------- */
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 56px;
+}
+
+/* Tablet: do 1180 px sa 7 dní rozvrhu, 4 skupiny ani 4 vstupenky
+   nezmestia (návrh na 768 px preteká: „ZAČIATOČNÍKOV“, „[cena]“, „Pondelok6×“). Rozvrh preto
+   ukazuje taby dní ako na mobile, skupiny a vstupenky idú do 2 stĺpcov. */
+@media (max-width: 1180px) {
+  .groups,
+  .prices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tt-days {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tt-days .opt {
+    flex: none;
+    padding: 0 14px;
+  }
+  .day:not(.is-sel) {
+    display: none;
+  }
+
+  /* Pred hydratáciou (.tt.is-auto): dnešný deň podľa <html data-dow> z DOW_SCRIPT,
+     bez skriptu pondelok. Po hydratácii rozhoduje .is-sel z Reactu. */
+  :is(html[data-dow='1'], html:not([data-dow])) .tt.is-auto .day[data-dow='1'],
+  html[data-dow='2'] .tt.is-auto .day[data-dow='2'],
+  html[data-dow='3'] .tt.is-auto .day[data-dow='3'],
+  html[data-dow='4'] .tt.is-auto .day[data-dow='4'],
+  html[data-dow='5'] .tt.is-auto .day[data-dow='5'],
+  html[data-dow='6'] .tt.is-auto .day[data-dow='6'],
+  html[data-dow='7'] .tt.is-auto .day[data-dow='7'] {
+    display: flex;
+  }
+  :is(html[data-dow='1'], html:not([data-dow])) .tt-days:has(+ .tt.is-auto) .opt[data-dow='1'],
+  html[data-dow='2'] .tt-days:has(+ .tt.is-auto) .opt[data-dow='2'],
+  html[data-dow='3'] .tt-days:has(+ .tt.is-auto) .opt[data-dow='3'],
+  html[data-dow='4'] .tt-days:has(+ .tt.is-auto) .opt[data-dow='4'],
+  html[data-dow='5'] .tt-days:has(+ .tt.is-auto) .opt[data-dow='5'],
+  html[data-dow='6'] .tt-days:has(+ .tt.is-auto) .opt[data-dow='6'],
+  html[data-dow='7'] .tt-days:has(+ .tt.is-auto) .opt[data-dow='7'] {
+    background: var(--bone);
+    color: var(--ink);
+    border-color: var(--bone);
+  }
+}
+
+@media (max-width: 760px) {
+  .ph-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grp {
+    min-height: 0;
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  /* 7 dní sa zmestí do šírky telefónu — aktívny deň (napr. nedeľa) už nie je orezaný. */
+  .tt-days {
+    gap: 6px;
+    overflow-x: visible;
+  }
+  .tt-days .opt {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+  }
+  .prices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}

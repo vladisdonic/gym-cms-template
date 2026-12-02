@@ -1,0 +1,130 @@
+/* Len pre /_styleguide (dev). */
+.sg {
+  padding: 120px 0 160px;
+}
+.sg-title {
+  margin-top: 18px !important;
+}
+.sg-lead {
+  max-width: 780px;
+  margin-top: 24px !important;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.sg-lead code {
+  font-family: var(--f-mono);
+  font-size: 0.85em;
+}
+.sg-h {
+  margin: 88px 0 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--accent);
+}
+.sg-colors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.sg-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sg-chip {
+  display: block;
+  height: 56px;
+  border: 1px solid var(--line);
+}
+.sg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 32px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.sg-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sg-specimen {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sg-glyphs,
+.sg-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.sg-serif {
+  font-size: 21px;
+  line-height: 1.55;
+}
+.sg-paper {
+  align-self: flex-start;
+  background: var(--bone);
+  padding: 10px 12px;
+}
+.sg-ui {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.sg-rule {
+  margin: 32px 0 12px !important;
+}
+@media (max-width: 760px) {
+  .sg {
+    padding: 72px 0 96px;
+  }
+  .sg-colors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sg-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/*  ukážky komponentov */
+.sg-block {
+  margin-top: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sg-tickets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.sg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 56px;
+  align-items: start;
+}
+.sg-cap {
+  margin-bottom: 14px !important;
+}
+.sg-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.sg-glow {
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .sg-tickets,
+  .sg-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

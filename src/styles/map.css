@@ -1,0 +1,254 @@
+/* Mapka „Cesta do gymu“ — gg.css r. 382–408. Importuje len map/RouteMap.
+   Keyframes majú predponu map-, aby sa nebili s motion enginom. */
+
+.map-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.map-frame {
+  margin: 0;
+  background: #0f0f0e;
+  position: relative;
+}
+.map-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map-frame figcaption {
+  margin-top: 10px;
+}
+
+.map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.map-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* .tt-filters (gg.css r. 246) — subpage.css sa na homepage neimportuje. */
+.map-side .tt-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.map-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Kroky .check (gg.css r. 267–268), na homepage trainings.css nie je. */
+.map-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.map-steps li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--tx);
+  line-height: 1.45;
+  animation: map-rise 0.55s var(--ease-out-gg) both;
+}
+
+/* ---------- Trasa ---------- */
+.route {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: map-route-draw 2.2s cubic-bezier(0.6, 0, 0.2, 1) 0.2s forwards;
+}
+.route-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: map-glow-in 0.8s ease 1.6s forwards;
+}
+.route-walk {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 4 8;
+  opacity: 0;
+  animation: map-fade-in 0.6s ease 2.2s forwards;
+}
+.route-dot {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 0;
+  animation: map-fade-in 0.4s ease 2s forwards;
+}
+.pin {
+  fill: var(--accent);
+}
+.pin-pulse {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-pin-pulse 1.8s ease-out infinite;
+}
+.map-wrap:not(.is-in) :is(.route, .route-glow, .route-walk, .route-dot, .map-steps li) {
+  animation-play-state: paused;
+}
+
+/* ---------- Popisky a ikony ---------- */
+.map-l {
+  font-family: var(--f-mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  fill: rgba(236, 231, 221, 0.6);
+}
+.map-road {
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  fill: rgba(236, 231, 221, 0.42);
+}
+.map-bld {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  fill: rgba(236, 231, 221, 0.78);
+}
+.map-l-hi {
+  fill: var(--mint);
+}
+.map-l-red {
+  fill: var(--accent);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+}
+.map-l-red2 {
+  fill: rgba(237, 36, 58, 0.8);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+.map-ico circle {
+  fill: #10100f;
+  stroke: var(--mint);
+  stroke-width: 1.6;
+}
+.map-ico-t {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--mint);
+}
+.map-p {
+  font-family: var(--f-mono);
+  font-size: 24px;
+  font-weight: 500;
+  fill: rgba(156, 197, 176, 0.55);
+}
+
+@keyframes map-route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes map-glow-in {
+  to {
+    opacity: 0.16;
+  }
+}
+@keyframes map-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes map-pin-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes map-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+
+@media (max-width: 760px) {
+  .map-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* Na šírku telefónu boli popisky ~5,8 px. Rám ukazuje výrez mapky (x 80–825, y 90–900
+     z viewBoxu 850 × 1000): prázdne okraje sú orezané, gym, zastávka, vjazd aj celá trasa
+     ostávajú v zábere. Spolu s väčším písmom majú popisky ~7,6 px. */
+  .map-frame {
+    aspect-ratio: 745 / 810;
+    overflow: hidden;
+  }
+  .map-frame svg {
+    width: 114.1%; /* 850 / 745 */
+    max-width: none;
+    margin: -12.08% 0 0 -10.74%; /* −90 / 745, −80 / 745 */
+  }
+  .map-frame figcaption {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    margin: 0;
+  }
+  .map-l {
+    font-size: 16px;
+  }
+  .map-road {
+    font-size: 12px;
+  }
+  .map-bld {
+    font-size: 15px;
+  }
+  .map-l-red {
+    font-size: 18px;
+  }
+  .map-l-red2 {
+    font-size: 13px;
+  }
+}
+
+/* Reduced motion (gg.css r. 488–495): animácie vypína motion.css (!important), koncové stavy
+   treba zopakovať tu — map.css sa načíta po motion.css a jeho počiatočné stavy by ich prebili. */
+@media (prefers-reduced-motion: reduce) {
+  .route {
+    stroke-dashoffset: 0;
+  }
+  .route-walk {
+    opacity: 1;
+  }
+  .route-glow {
+    opacity: 0.16;
+  }
+  .route-dot,
+  .pin-pulse {
+    display: none;
+  }
+}

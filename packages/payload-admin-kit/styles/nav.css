@@ -1,0 +1,556 @@
+/*
+ * Bočný panel, návrh .
+ * Triedy kit-nav__* sú z nav/NavClient.tsx; obal .nav / .nav__scroll je Payloadu (zásuvka,
+ * zbalenie). Farby len cez tokeny z tokens.css.
+ */
+
+/*
+ * Interné triedy Payloadu — drobčeky hlavičky (.app-header__step-nav-wrapper). Dlhá cesta
+ * („Články / názov / Verzie / dátum“) sa na úzkej obrazovke oreže, stránka nepretečie.
+ */
+.app-header__step-nav-wrapper {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/*
+ * Interné triedy Payloadu — otvorenie panela. Payload animuje šírku stĺpca
+ * (grid-template-columns, linear) a závoj obsahu cez `transition: all`; návrhu animuje
+ * len transform/opacity → stĺpec sa zmení hneď, panel sa len prelína (opacity Payloadu).
+ */
+.template-default--nav-animate {
+  transition: none;
+}
+
+.template-default__wrap::before {
+  transition:
+    opacity var(--nav-trans-time) linear,
+    visibility var(--nav-trans-time) linear;
+}
+
+/* Ikony (nav/icons.tsx): ťah 1,5 px v každej veľkosti, ako v návrhu */
+.kit-i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kit-i * {
+  vector-effect: non-scaling-stroke;
+}
+
+.kit-i .kit-i__dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.kit-nav {
+  gap: 20px;
+  align-items: stretch;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Hlavička: značka a hľadanie */
+.kit-nav__top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-2);
+}
+
+.kit-nav__logo {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-2);
+  object-fit: cover;
+}
+
+html[data-theme='dark'] .kit-nav__logo {
+  /* tmavá ikona by na tmavom paneli splývala */
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.kit-nav__logo--initial {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.kit-nav__brand-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kit-nav__brand-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-nav__brand-domain {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.kit-nav__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ctl-h);
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-field);
+  color: var(--muted-2);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-nav__search .kit-i {
+  width: 15px;
+  height: 15px;
+}
+
+.kit-nav__search .kit-nav__text {
+  flex: 1;
+}
+
+.kit-nav__kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-0);
+  background: var(--ground);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+/* Sekcie a položky */
+.kit-nav__section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kit-nav__label {
+  padding: 0 10px 4px;
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kit-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row-h);
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kit-nav__item > .kit-i {
+  color: var(--muted-2);
+}
+
+.kit-nav__item--active {
+  background: var(--surface);
+  box-shadow: var(--shadow-item);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.kit-nav__item--active > .kit-i {
+  color: var(--accent-text);
+}
+
+.kit-nav__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-nav__count {
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Priečinok (napr. Stránky): podpoložky bez ikony s linkou vľavo */
+.kit-nav__folder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kit-nav__folder > summary {
+  list-style: none;
+}
+
+.kit-nav__folder > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kit-nav__item > .kit-nav__chev {
+  width: 14px;
+  height: 14px;
+  color: var(--muted-2);
+  rotate: -90deg;
+}
+
+.kit-nav__folder[open] > summary > .kit-nav__chev {
+  rotate: none;
+}
+
+.kit-nav__sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 18px;
+}
+
+.kit-nav__item--sub {
+  height: 30px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--r-2) var(--r-2) 0;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.kit-nav__item--sub.kit-nav__item--active {
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Pätička: pripnuté položky, web a používateľ */
+.kit-nav__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.kit-nav__site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row-h);
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.kit-nav__site .kit-i {
+  width: 15px;
+  height: 15px;
+  color: var(--muted-2);
+}
+
+.kit-nav__user {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  border-radius: var(--r-3);
+  background: var(--sunken-2);
+}
+
+.kit-nav__avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--r-round);
+  background: var(--inverse);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kit-nav__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kit-nav__who-name,
+.kit-nav__who-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-nav__who-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kit-nav__who-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.kit-nav__more {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Menu účtu nad kartou používateľa */
+.kit-nav__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 190px;
+  padding: 4px;
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop), var(--shadow-ring);
+  transform-origin: bottom right;
+  transition:
+    opacity var(--dur-pop) var(--ease-out),
+    scale var(--dur-pop) var(--ease-out);
+}
+
+@starting-style {
+  .kit-nav__menu {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+.kit-nav__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row-h);
+  padding: 0 10px;
+  border-radius: var(--r-1);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.kit-nav__menu-item .kit-i {
+  color: var(--muted-2);
+}
+
+/* Hover len pri myši */
+@media (hover: hover) and (pointer: fine) {
+  .kit-nav__item:not(.kit-nav__item--active):hover,
+  .kit-nav__site:hover,
+  .kit-nav__more:hover,
+  .kit-nav__menu-item:hover {
+    background-color: var(--hover);
+  }
+
+  .kit-nav__search:hover {
+    border-color: var(--line-dash);
+  }
+}
+
+.kit-nav__item:focus-visible,
+.kit-nav__search:focus-visible,
+.kit-nav__site:focus-visible,
+.kit-nav__more:focus-visible,
+.kit-nav__menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .kit-nav__menu {
+      scale: 1;
+    }
+  }
+}
+
+/* ==========================================================================
+ * Interné triedy Payloadu — pri upgrade Payloadu skontrolovať.
+ * (@payloadcms/next/dist/elements/Nav, templates/Default; štýly v prod/styles.css)
+ * ========================================================================== */
+
+/* Šírka panela 264 px na počítači */
+@media (min-width: 769px) {
+  :root {
+    --nav-width: 264px;
+  }
+
+  /* Hlavička Payloadu v paneli nesie len tlačidlo zásuvky (na počítači skryté) */
+  .nav__header {
+    display: none;
+  }
+
+  /*
+   * Tlačidlo zbalenia panela Payloadu je pripnuté k ľavému okraju okna, teda nad značkou
+   * v paneli. Pri otvorenom paneli ho posunieme do ľavého okraja hlavnej plochy.
+   */
+  .template-default__nav-toggler-wrapper {
+    transition: translate var(--nav-trans-time) linear;
+  }
+
+  body:has(.template-default--nav-open) .template-default__nav-toggler-wrapper {
+    translate: var(--nav-width) 0;
+  }
+}
+
+.nav {
+  --nav-padding-block-start: 14px;
+  --nav-padding-inline-start: 12px;
+  --nav-padding-inline-end: 12px;
+  --nav-padding-block-end: 16px;
+  border-right: 0;
+  background: var(--ground);
+}
+
+/* Payload dáva menšie odsadenie pod 1024 px — návrh má všade 12 px */
+.nav .nav__scroll {
+  --nav-padding-inline-start: 12px;
+  --nav-padding-inline-end: 12px;
+}
+
+/*
+ * Mobil (≤ 768 px): zásuvka zľava nad obsahom so závojom (--scrim). Payload by panel roztiahol
+ * na celú šírku a obsah stlačil na 0; tu obsah ostáva a zásuvka sa vysunie
+ * (translate, --ease-drawer). Pri obmedzenom pohybe len prelínanie.
+ */
+@media (max-width: 768px) {
+  :root {
+    --nav-width: min(300px, calc(100vw - 48px));
+  }
+
+  /* Zásuvka je position: fixed (mimo mriežky) → obsah má jediný stĺpec cez celú šírku */
+  .template-default.template-default--nav-hydrated,
+  .template-default.template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .template-default .nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: calc(var(--z-modal) + 2);
+    height: 100dvh;
+    box-shadow: var(--shadow-modal);
+    opacity: 1;
+    translate: -100% 0;
+    visibility: hidden;
+    transition:
+      translate var(--dur-modal) var(--ease-drawer),
+      visibility 0s linear var(--dur-modal);
+  }
+
+  .template-default .nav.nav--nav-open {
+    translate: none;
+    visibility: visible;
+    transition: translate var(--dur-modal) var(--ease-drawer);
+  }
+
+  /* Závoj nad obsahom (pseudo-element Payloadu, inak skrytý) */
+  .template-default .template-default__wrap::before {
+    position: fixed;
+    z-index: calc(var(--z-modal) + 1);
+    background: var(--scrim);
+    transition:
+      opacity var(--dur-modal) var(--ease-out),
+      visibility 0s linear var(--dur-modal);
+  }
+
+  .template-default--nav-open .template-default__wrap::before {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--dur-modal) var(--ease-out);
+  }
+
+  /* Tlačidlo Payloadu na zatvorenie zásuvky vpravo hore vedľa značky */
+  .nav__header {
+    top: 16px;
+    right: 12px;
+    left: auto;
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav__mobile-close {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: var(--r-2);
+    color: var(--muted);
+  }
+
+  .kit-nav__brand {
+    margin-right: 34px;
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .template-default .nav {
+    opacity: 0;
+    translate: none;
+    transition:
+      opacity var(--dur-modal) ease,
+      visibility 0s linear var(--dur-modal);
+  }
+
+  .template-default .nav.nav--nav-open {
+    opacity: 1;
+    transition: opacity var(--dur-modal) ease;
+  }
+}

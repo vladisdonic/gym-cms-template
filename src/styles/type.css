@@ -1,0 +1,164 @@
+/* Typografická škála nadpisov Kanit (.d) — 9 stupňov, prehľad v docs/type-scale.md.
+   Každý stupeň má jedno pravidlo (veľkosť, riadkovanie, preklad) a jeho selektory sú triedy,
+   ktoré už používajú komponenty (.fs-h2, .fs-d44, .chap-title…). Názvy .fs-d{px} sú historické
+   (veľkosť v návrhu pred prepočtom) — o stupni rozhoduje toto mapovanie, nie číslo v názve.
+   Nikde sa nepoužíva zoom. */
+:root {
+  /* stupne */
+  --fs-1: clamp(44px, 7.2vw, 112px);
+  --fs-2: clamp(40px, 5.4vw, 84px);
+  --fs-3: clamp(36px, 4.5vw, 68px);
+  --fs-4: clamp(30px, 3.6vw, 54px);
+  --fs-5: 40px;
+  --fs-6: 28px;
+  --fs-7: 22px;
+  --fs-8: 18px;
+  --fs-9: 15px;
+
+  /* výnimky s vlastnou hodnotou alebo mobilnou veľkosťou */
+  --fs-hero: var(--fs-1);
+  --fs-poster: var(--fs-3);
+  --fs-fact: var(--fs-5);
+  --fs-ig: clamp(28px, 2.8vw, 40px); /* IG handle (dlhé slovo) */
+
+  /* dekor */
+  --fs-bgword: clamp(70px, 11vw, 190px); /* slovo v pozadí hero, aj na mobile */
+  --fs-foot-mark: clamp(56px, 15.5vw, 232px); /* wordmark v pätičke */
+  --fs-thai: 46px;
+  --fs-thai-n: 40px;
+  --fs-initial: 104px; /* .prose .lead::first-letter */
+}
+
+@media (max-width: 760px) {
+  :root {
+    /* Hero ostáva na 3 riadkoch a „TOURNAMENT“ sa zmestí do rámu plagátu (namerané 360–414 px). */
+    --fs-hero: min(56px, 12.8vw);
+    --fs-poster: min(50px, 10.3vw);
+    --fs-5: 32px;
+    --fs-fact: 28px; /* „1× MESAČNE“ sa zmestí do stĺpca bez zalomenia */
+    --fs-thai: 34px;
+    --fs-thai-n: 32px;
+    --fs-initial: 76px;
+  }
+}
+
+.d {
+  text-wrap: balance;
+}
+
+/* Stupne 1–4: veľké verzálky stiahnuté. */
+.hero-title,
+.fs-h1 {
+  font-size: var(--fs-1);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+.hero-title {
+  font-size: var(--fs-hero);
+}
+.chap-title,
+.fs-h2-find {
+  font-size: var(--fs-2);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+.fs-h2,
+.fs-h1-first,
+.fs-h1-article {
+  font-size: var(--fs-3);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+.fs-h2-rules,
+.fs-h2-faq,
+.fs-quiz,
+.fs-blog-feat,
+.fs-art-cta {
+  font-size: var(--fs-4);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+/* Plagát: veľkosť stupňa 3, vlastné riadkovanie (tri riadky tesne pod sebou). */
+.fs-poster {
+  font-size: var(--fs-poster);
+  line-height: 0.82;
+}
+
+/* Stupeň 5: čísla a údaje. */
+.chap-no,
+.fs-fact,
+.fs-ig,
+.fs-d84,
+.fs-d72,
+.fs-d64,
+.fs-d56 {
+  font-size: var(--fs-5);
+  letter-spacing: -0.01em;
+}
+.fs-fact {
+  font-size: var(--fs-fact);
+}
+.fs-ig {
+  font-size: var(--fs-ig);
+}
+
+/* Stupne 6–7: medzititulky a názvy kariet. */
+.rules .n,
+.fs-d52,
+.fs-d44 {
+  font-size: var(--fs-6);
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+.fs-d40,
+.fs-d36,
+.fs-d34 {
+  font-size: var(--fs-7);
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+/* Stupne 8–9: malé verzálky rozpálené, aby sa tučný Kanit nezlieval. */
+.fs-d30,
+.fs-d26,
+.pick-n,
+.pick-t {
+  font-size: var(--fs-8);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+.sp-time {
+  font-size: var(--fs-9);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+/* Farby a odsadenia tried, ktoré nesú veľkosť .d */
+.chap-no,
+.pick-n,
+.sp-time {
+  color: var(--accent);
+}
+.rules .n {
+  color: var(--mute);
+}
+.pick-t {
+  margin-top: auto;
+}
+
+/* Slovo v pozadí hero — dekor s vlastnou metrikou. */
+.hero-bgword {
+  font-size: var(--fs-bgword);
+  line-height: 0.86;
+  letter-spacing: 0.004em;
+}
+
+/* Iniciála článku (display font bez .d). */
+.prose .lead::first-letter {
+  float: left;
+  font-family: var(--f-display);
+  font-size: var(--fs-initial);
+  line-height: 0.82;
+  padding: 10px 14px 0 0;
+  color: var(--accent);
+}

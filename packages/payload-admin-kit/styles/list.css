@@ -1,0 +1,2225 @@
+/*
+ * Zoznamy: návrh (tabuľka, hromadné akcie),
+ * návrh (galéria, rýchly náhľad), návrh (prázdna kolekcia).
+ * Triedy z cells/* a list/*. Farby len cez tokeny z tokens.css.
+ */
+
+/* ---------- Tokeny štítkov (PillCell) ---------- */
+:root {
+  --kit-pill-green: var(--ok-fg);
+  --kit-pill-green-bg: var(--ok-bg);
+  --kit-pill-blue: var(--info-fg);
+  --kit-pill-blue-bg: var(--info-bg);
+  --kit-pill-amber: var(--warn-fg);
+  --kit-pill-amber-bg: var(--warn-bg);
+  --kit-pill-pink: var(--del-fg);
+  --kit-pill-pink-bg: var(--del-bg);
+  /* fialová nie je v tokens.css — zmes info a del, aby ostala odlíšiteľná v oboch režimoch */
+  --kit-pill-purple: color-mix(in oklab, var(--info-fg), var(--del-fg));
+  --kit-pill-purple-bg: color-mix(in oklab, var(--info-bg), var(--del-bg));
+  --kit-pill-gray: var(--text-2);
+  --kit-pill-gray-bg: var(--sunken);
+
+  /* Vybraný riadok tabuľky */
+  --kit-row-selected: color-mix(in oklab, var(--accent) 6%, var(--surface));
+  /* Šírka rýchleho náhľadu */
+  --kit-peek-width: 360px;
+}
+
+/* ---------- Štítok ---------- */
+.kit-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.kit-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--kit-pill-gray);
+  background: var(--kit-pill-gray-bg);
+}
+
+.kit-pill--green {
+  color: var(--kit-pill-green);
+  background: var(--kit-pill-green-bg);
+}
+
+.kit-pill--blue {
+  color: var(--kit-pill-blue);
+  background: var(--kit-pill-blue-bg);
+}
+
+.kit-pill--amber {
+  color: var(--kit-pill-amber);
+  background: var(--kit-pill-amber-bg);
+}
+
+.kit-pill--pink {
+  color: var(--kit-pill-pink);
+  background: var(--kit-pill-pink-bg);
+}
+
+.kit-pill--purple {
+  color: var(--kit-pill-purple);
+  background: var(--kit-pill-purple-bg);
+}
+
+.kit-pill--accent {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+/* ---------- Štítok stavu s bodkou ---------- */
+.kit-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kit-status-pill--small {
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+
+.kit-status-pill__dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-round);
+}
+
+.kit-status-pill--ok {
+  color: var(--ok-fg);
+  background: var(--ok-bg);
+}
+
+.kit-status-pill--ok .kit-status-pill__dot {
+  background: var(--dot-ok);
+}
+
+.kit-status-pill--warn {
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+}
+
+.kit-status-pill--warn .kit-status-pill__dot {
+  background: var(--dot-warn);
+}
+
+.kit-status-pill--info {
+  color: var(--info-fg);
+  background: var(--info-bg);
+}
+
+.kit-status-pill--info .kit-status-pill__dot {
+  background: var(--dot-info);
+}
+
+/* ---------- Osoba ---------- */
+.kit-people {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  vertical-align: middle;
+}
+
+.kit-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.kit-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-round);
+  object-fit: cover;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--on-inverse);
+  background: var(--inverse);
+}
+
+/* ---------- Názov s náhľadom ---------- */
+.kit-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.kit-title__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kit-thumb {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 32px;
+  border-radius: var(--r-1);
+  object-fit: cover;
+  background: var(--placeholder-stripes), var(--seg);
+}
+
+/* Odkaz / výber v drawri okolo vlastnej bunky v prvom stĺpci */
+.kit-cell-link {
+  all: unset;
+  display: inline-flex;
+  max-width: 100%;
+  cursor: pointer;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--r-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-cell-link:hover :is(.kit-person__name, .kit-title__text) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.kit-cell-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Čas ---------- */
+.kit-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ---------- Prepínač ---------- */
+.kit-toggle {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 20px;
+  border-radius: var(--r-pill);
+  vertical-align: middle;
+  background: var(--seg);
+}
+
+.kit-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-round);
+  background: var(--on-accent);
+  box-shadow: var(--shadow-btn);
+}
+
+.kit-toggle--on {
+  background: var(--accent);
+}
+
+.kit-toggle--on::after {
+  left: 14px;
+}
+
+/* ---------- Úprava priamo v bunke ---------- */
+.kit-date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kit-toggle--button {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.kit-toggle--button:focus-visible,
+.kit-cell-edit:focus-visible,
+.kit-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kit-toggle--button[aria-busy='true'],
+.kit-cell-edit[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+/* Bunka ako tlačidlo: vyzerá ako obsah, pri prejdení myšou ukáže, že sa dá zmeniť. */
+.kit-cell-edit {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 26px;
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-cell-edit[aria-expanded='true'] {
+  background: var(--hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-cell-edit:hover {
+    background: var(--hover);
+  }
+}
+
+.kit-cell-edit__empty {
+  color: var(--muted-2);
+}
+
+/* Plávajúci panel editora (v body, position: fixed). */
+.kit-popover {
+  position: fixed;
+  /* nad peekom (40) */
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  max-height: min(360px, calc(100vh - 16px));
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  font: 400 13px/1.4 var(--font-ui);
+  overflow: hidden;
+}
+
+.kit-popover__search {
+  flex: none;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+
+.kit-popover__date {
+  display: flex;
+  flex-direction: column;
+}
+
+.kit-popover__date .kit-popover__search {
+  border-bottom: 0;
+  color-scheme: light dark;
+}
+
+.kit-popover__clear {
+  height: 34px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kit-options {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.kit-option {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-option[aria-selected='true'] {
+  background: var(--selected);
+}
+
+.kit-option:hover,
+.kit-option:focus-visible,
+.kit-popover__clear:hover {
+  background: var(--hover);
+}
+
+.kit-option__none,
+.kit-options__note {
+  color: var(--text-2);
+}
+
+.kit-options__note {
+  margin: 0;
+  padding: 8px;
+}
+
+/* ---------- Akcie riadku „⋯“: vrstva vedľa tabuľky, pripnutá vpravo ---------- */
+.kit-rows {
+  position: relative;
+}
+
+/* Zoznam prijme fokus po zatvorení peeku, keď riadok zmizol (bez rámčeka). */
+.kit-list:focus {
+  outline: none;
+}
+
+/* Miesto pre „⋯“ (s náhľadom dve tlačidlá), aby neprekrylo editor v poslednom stĺpci. */
+.kit-rows .table :is(th, td):last-child {
+  padding-right: 48px;
+}
+
+.kit-rows--peek .table :is(th, td):last-child {
+  padding-right: 80px;
+}
+
+.kit-row-actions {
+  gap: 4px;
+}
+
+.kit-row-peek path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Úzka obrazovka: „Náhľad“ je v menu „⋯“, vedľa tabuľky stačí jedno tlačidlo. */
+@media (max-width: 768px) {
+  .kit-row-actions .kit-row-peek {
+    display: none;
+  }
+
+  .kit-rows--peek .table :is(th, td):last-child {
+    padding-right: 48px;
+  }
+}
+
+/* Textové pole v peeku: uloží Enter. */
+.kit-text-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kit-text-edit__input {
+  width: 100%;
+  height: 28px;
+  margin: -4px -6px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.kit-text-edit__input:hover {
+  background: var(--hover);
+}
+
+.kit-text-edit__input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  outline: none;
+}
+
+.kit-text-edit__input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.kit-text-edit__hint {
+  margin-top: 4px;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.kit-peek__loading {
+  color: var(--muted-2);
+}
+
+.kit-peek__error {
+  margin: 12px 0 0;
+  color: var(--danger);
+}
+
+.kit-rows__actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0;
+}
+
+.kit-row-actions {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+}
+
+.kit-row-actions[data-active],
+.kit-row-actions:focus-within,
+.kit-row-actions:has([aria-expanded='true']) {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .kit-row-actions {
+    opacity: 1;
+  }
+}
+
+/* Úzka obrazovka: tabuľka sa posúva pod „⋯“, podklad ho oddelí od buniek. */
+@media (max-width: 768px) {
+  .kit-row-actions .kit-row-menu {
+    background: var(--surface);
+    box-shadow: var(--shadow-btn);
+  }
+}
+
+.kit-row-menu {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.kit-row-menu svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.kit-row-menu:hover,
+.kit-row-menu[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.kit-row-menu:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kit-option--danger {
+  color: var(--danger);
+}
+
+.kit-confirm__text {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.kit-publish__confirm.kit-confirm__danger {
+  background: var(--danger-solid);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* rovnaký hover ako nebezpečné tlačidlo Payloadu (branding.css) */
+  .kit-publish__confirm.kit-confirm__danger:hover {
+    background: color-mix(in oklab, var(--danger-solid) 88%, var(--ink-strong));
+  }
+}
+
+/* Menu na karte galérie: v rohu obrázka, na počítači pri prejdení myšou. */
+.kit-gallery__item {
+  position: relative;
+}
+
+.kit-gallery-card__menu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-btn);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-gallery-card__menu {
+    opacity: 0;
+  }
+
+  .kit-gallery__item:hover .kit-gallery-card__menu,
+  .kit-gallery__item:focus-within .kit-gallery-card__menu,
+  .kit-gallery-card__menu[aria-expanded='true'] {
+    opacity: 1;
+  }
+}
+
+/* ---------- Záložky pohľadov ---------- */
+.kit-views {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kit-view {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.kit-view[data-active] .kit-view__tab {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.kit-view__menu {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--inverse);
+  border-left-color: var(--on-inverse-muted);
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: var(--inverse);
+  color: var(--on-inverse);
+  cursor: pointer;
+}
+
+.kit-view__menu svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.kit-view__menu:focus-visible,
+.kit-view__tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kit-view__save,
+.kit-view__restore {
+  flex: none;
+}
+
+/* Úzka obrazovka: záložky sa posúvajú vodorovne, nezalamujú sa. */
+@media (max-width: 768px) {
+  .kit-views {
+    order: 2;
+    flex-basis: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .kit-view__save {
+    order: 4;
+  }
+}
+
+/* ---------- Ručné poradie ťahaním ---------- */
+.kit-rows--reorder .table :is(th, td):last-child {
+  padding-right: 80px;
+}
+
+.kit-rows--reorder.kit-rows--peek .table :is(th, td):last-child {
+  padding-right: 112px;
+}
+
+.kit-row-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.kit-row-grip:active {
+  cursor: grabbing;
+}
+
+.kit-row-grip:disabled {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+.kit-rows__drop {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  /* Na dotyku sa ťahá ťažko: poradie mení menu „⋯“ (Posunúť vyššie / nižšie). */
+  .kit-row-actions .kit-row-grip {
+    display: none;
+  }
+
+  .kit-rows--reorder .table :is(th, td):last-child,
+  .kit-rows--reorder.kit-rows--peek .table :is(th, td):last-child {
+    padding-right: 48px;
+  }
+}
+
+/* ---------- Hromadné akcie ---------- */
+.kit-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.kit-bulk__action {
+  border-style: solid;
+  color: var(--ink);
+}
+
+.kit-bulk__action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Výber karty galérie: v rohu obrázka, pri prejdení myšou a pri výbere vždy. */
+.kit-gallery-card__select {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-gallery-card__select:not(:checked) {
+    opacity: 0;
+  }
+
+  .kit-gallery__item:hover .kit-gallery-card__select,
+  .kit-gallery-card__select:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* ---------- „+ Filter“ s čipmi ---------- */
+/* Pracovná plocha: panel Filtre Payloadu nahrádzajú čipy (Rozvrh má Filtre ďalej). */
+.kit-list[data-filters='kit'] > .collection-list {
+  --kit-pill-where-w: 0px;
+}
+
+.kit-list[data-filters='kit'] :is(.list-controls__toggle-where, .list-controls__where) {
+  display: none;
+}
+
+.kit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kit-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.kit-filter-chip__body,
+.kit-filter-chip__remove {
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kit-filter-chip__body {
+  display: inline-flex;
+  align-items: center;
+  /* flex zahodí medzery medzi spanmi */
+  gap: 0.3em;
+  max-width: 280px;
+  padding: 0 4px 0 11px;
+  overflow: hidden;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kit-filter-chip__field,
+.kit-filter-chip__value {
+  font-weight: 500;
+}
+
+.kit-filter-chip__op {
+  color: var(--text-2);
+}
+
+.kit-filter-chip__remove {
+  width: 26px;
+  padding: 0 8px 0 2px;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.kit-filter-chip__remove:hover {
+  color: var(--ink);
+}
+
+.kit-filter-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.kit-filter-add:hover,
+.kit-filter-add[aria-expanded='true'] {
+  border-style: solid;
+  color: var(--ink);
+}
+
+:is(
+  .kit-filter-chip__body,
+  .kit-filter-chip__remove,
+  .kit-filter-add,
+  .kit-filter-form__op
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kit-filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.kit-filter-form__field {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+.kit-filter-form__ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kit-filter-form__op {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.kit-filter-form__op[aria-checked='true'] {
+  border-color: var(--inverse);
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.kit-filter-form .kit-popover__search {
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+
+.kit-filter-form .kit-options {
+  max-height: 220px;
+  padding: 0;
+}
+
+.kit-filter-form__apply {
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .kit-filters {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  /* Hromadné akcie vo vlastnom riadku (prvý riadok drží miesto pre Stĺpce). */
+  .kit-bulk {
+    order: 5;
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- Riadok nad zoznamom: prepínač, filtre stavu, radenie ---------- */
+.kit-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kit-segment {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-2);
+  background: var(--sunken);
+}
+
+.kit-segment__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kit-segment__item[aria-checked='true'] {
+  background: var(--surface);
+  box-shadow: var(--shadow-seg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.kit-list-toolbar__sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: var(--line-2);
+}
+
+.kit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kit-chip {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.kit-chip[aria-pressed='true'] {
+  border-color: var(--inverse);
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.kit-list-toolbar__sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-segment__item[aria-checked='false']:hover,
+  .kit-chip[aria-pressed='false']:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------- Galéria ---------- */
+.kit-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 18px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-gallery-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-gallery-card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-3);
+  object-fit: cover;
+  background: var(--placeholder-stripes), var(--seg);
+  box-shadow: var(--shadow-ring);
+}
+
+.kit-gallery-card[aria-pressed='true'] .kit-gallery-card__image {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.kit-gallery-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-3);
+}
+
+.kit-gallery-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.kit-gallery-card__category {
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kit-gallery-card__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.kit-gallery-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------- Rýchly náhľad (z boku, .cms-peek v tokens.css = príchod 12 px + opacity) ---------- */
+.kit-peek {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: var(--kit-peek-width);
+  overflow: hidden auto;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-peek);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kit-peek:focus {
+  outline: none;
+}
+
+.kit-peek:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Závoj len vtedy, keď náhľad prekrýva zoznam (úzke okno) */
+.kit-peek-scrim {
+  display: none;
+}
+
+.kit-peek__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.kit-peek__label {
+  flex: 1;
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+.kit-peek__open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-1);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.kit-peek__close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-peek__open:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
+}
+
+.kit-peek__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 22px 28px;
+}
+
+.kit-peek__image {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 150px;
+  border-radius: var(--r-3);
+  object-fit: cover;
+  background: var(--placeholder-stripes), var(--seg);
+}
+
+.kit-peek__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.kit-peek__props {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.kit-peek__props > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  min-height: 34px;
+}
+
+.kit-peek__props dt {
+  color: var(--muted-2);
+}
+
+.kit-peek__props dd {
+  justify-self: start;
+  max-width: 100%;
+  margin: 0;
+}
+
+.kit-peek__props .kit-person {
+  color: var(--ink);
+}
+
+.kit-peek__chip {
+  padding: 2px 8px;
+  border-radius: var(--r-1);
+  background: var(--ground);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.kit-peek__url {
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-peek__rule {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--line-soft);
+}
+
+.kit-peek__excerpt {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* Úzke okno: náhľad prekryje zoznam, pod ním závoj (klik zatvorí) */
+@media (max-width: 1100px) {
+  .kit-peek {
+    width: min(400px, calc(100vw - 16px));
+    box-shadow: var(--shadow-modal);
+  }
+
+  .kit-peek-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    display: block;
+    background: var(--scrim);
+  }
+}
+
+/*
+ * ==========================================================================
+ * Interné triedy Payloadu — pri upgrade Payloadu skontrolovať.
+ * (@payloadcms/ui 3.93: views/List, elements/ListHeader, ListControls, SearchBar, Table,
+ *  SortColumn, PageControls, Pagination, PerPage, NoListResults, views/List/ListSelection;
+ *  @payloadcms/next templates/Default)
+ * ==========================================================================
+ */
+
+/*
+ * Hlavná plocha zoznamu ako karta vedľa bočného panela — rovnaký rám ako Prehľad
+ * (dashboard.css): okraj 8 px, radius 14, --surface, --shadow-panel.
+ */
+.template-default__wrap:has(> :is(.collection-list, .kit-list)) {
+  /* Payload dáva width: 100 % → s okrajom by karta pretiekla stopu mriežky */
+  width: auto;
+  min-width: 0;
+  min-height: calc(100vh - 16px);
+  margin: 8px 8px 8px 0;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.template-default:not(.template-default--nav-open)
+  > .template-default__wrap:has(> :is(.collection-list, .kit-list)) {
+  margin-left: 8px;
+}
+
+/* Otvorený rýchly náhľad stojí ako druhá karta vpravo */
+@media (min-width: 1101px) {
+  .template-default > .template-default__wrap:has(.kit-peek) {
+    margin-right: calc(var(--kit-peek-width) + 16px);
+  }
+}
+
+/*
+ * Hlavička, hľadanie a nástroje v jednej mriežke:
+ *   [názov]          [hľadať 220] [vytvoriť]
+ *   [popis]
+ *   [prepínač, filtre stavu …]  [Stĺpce] [Filtre]
+ * Obaly Payloadu (hlavička, ovládanie, vyhľadávací riadok) sú `display: contents`, ich prvky
+ * sa umiestnia do mriežky. Len hlavný zoznam, nie drawer výberu (relationship).
+ */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) {
+  --kit-list-pad: 32px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  > .collection-list__wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 8px;
+  align-items: end;
+  /* Hlavička Payloadu (56 px, drobčeky) nad zoznamom nahrádza horné odsadenie 28 px z návrhu */
+  padding: 4px var(--kit-list-pad) 110px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  > .collection-list__wrap
+  > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  :is(
+    .list-header,
+    .list-header__content,
+    .list-header__title-and-actions,
+    .list-controls,
+    .search-bar,
+    .search-bar__actions
+  ) {
+  display: contents;
+}
+
+/* Názov 28 px a popis */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .list-header__title {
+  grid-row: 1;
+  grid-column: 1;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .list-header__after-header-content {
+  grid-row: 2;
+  grid-column: 1;
+  margin-top: 4px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .collection-list__sub-header {
+  padding: 0;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .view-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Hľadanie 220 px (ikona leží v poli) */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .search-filter {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  position: relative;
+  width: 220px;
+  height: 34px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .search-bar > svg {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  justify-self: start;
+  align-self: end;
+  position: relative;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  margin: 0 0 9.5px 10px;
+  color: var(--muted-2);
+  pointer-events: none;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-filter__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 33px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-filter__input::placeholder {
+  color: var(--muted-2);
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-filter__input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* Tlačidlá pri názve: prvé = hlavné „Nový …“ (akcent), ďalšie vedľajšie */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .list-header__title-actions {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  display: flex;
+  gap: 8px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .list-header__title-actions
+  .btn {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .list-header__title-actions
+  .list-create-new-doc__create-new-button {
+  gap: 7px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--accent);
+  box-shadow: var(--shadow-btn);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .list-create-new-doc__create-new-button::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: var(--kit-icon-plus) center / 14px no-repeat;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .list-header__title-actions
+  .btn
+  .btn__content {
+  padding: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .list-header__title-actions
+    .btn:hover {
+    background: var(--hover);
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .list-header__title-actions
+    .list-create-new-doc__create-new-button:hover {
+    background: var(--accent-hover);
+  }
+}
+
+/*
+ * Riadok nástrojov: náš prepínač vľavo cez celú šírku, Stĺpce a Filtre Payloadu na jeho
+ * pravom konci (Filtre úplne vpravo, Stĺpce pred nimi). Prepínač si pre ne nechá miesto.
+ */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) {
+  --kit-pill-where-w: 84px;
+  --kit-pill-columns-w: 88px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .kit-list-toolbar {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  margin-top: 18px;
+  padding-right: calc(var(--kit-pill-where-w) + var(--kit-pill-columns-w) + 14px);
+}
+
+.kit-list[data-view='gallery'] .kit-list-toolbar {
+  padding-right: calc(var(--kit-pill-where-w) + 10px);
+}
+
+/*
+ * Prepínač ide cez celú šírku a miesto pre Stĺpce a Filtre si drží paddingom; ten by kliky
+ * na ne zachytil (rovnaký riadok mriežky). Klikateľné sú len jeho deti.
+ */
+.kit-list-toolbar {
+  pointer-events: none;
+}
+
+.kit-list-toolbar > * {
+  pointer-events: auto;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-bar__actions
+  > * {
+  grid-row: 4;
+  grid-column: 1 / -1;
+  justify-self: end;
+  align-self: start;
+  margin-top: 12px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-bar__actions
+  > :is(.list-controls__toggle-columns, .list-controls__toggle-where) {
+  grid-row: 3;
+  justify-content: center;
+  /* stred výšky prepínača (34 px) */
+  margin-top: 20px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-bar__actions
+  > .list-controls__toggle-where {
+  width: var(--kit-pill-where-w);
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-bar__actions
+  > .list-controls__toggle-columns {
+  width: var(--kit-pill-columns-w);
+  margin-right: calc(var(--kit-pill-where-w) + 4px);
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-bar__actions
+  .pill {
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .search-bar__actions
+  .pill[aria-expanded='true'] {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .search-bar__actions
+    .pill:hover {
+    background: var(--hover);
+  }
+}
+
+/* V galérii sa stĺpce nevyberajú */
+.kit-list[data-view='gallery'] .list-controls__toggle-columns,
+.kit-list[data-view='gallery'] .list-controls__columns {
+  display: none;
+}
+
+/* Panely Stĺpce / Filtre pod riadkom nástrojov */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  :is(.list-controls__columns, .list-controls__where, .list-controls__group-by)
+  > div {
+  padding-top: 14px;
+}
+
+/* Tabuľka / galéria, stránkovanie, prázdny stav */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .collection-list__tables {
+  margin-top: 18px;
+}
+
+.kit-list[data-view='gallery'] .collection-list__tables {
+  margin-top: 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-soft);
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .page-controls {
+  margin-top: 18px;
+}
+
+/* ---------- Tabuľka (hlavný zoznam aj drawer výberu) ---------- */
+:is(.collection-list, .list-drawer) .table {
+  /* Payload na mobile (mid-break) tabuľku roztiahne k okrajom displeja; návrh ju drží v okrajoch */
+  left: 0;
+  width: 100%;
+  padding-left: 0;
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  background: var(--surface);
+}
+
+:is(.collection-list, .list-drawer) .table::after {
+  display: none;
+}
+
+:is(.collection-list, .list-drawer) .table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+:is(.collection-list, .list-drawer) .table th,
+:is(.collection-list, .list-drawer) .table td {
+  min-width: 0;
+  padding: 0 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+:is(.collection-list, .list-drawer) .table thead th {
+  height: 40px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+:is(.collection-list, .list-drawer) .table td {
+  height: 56px;
+}
+
+/* Stĺpec výberu: 44 px, checkbox 18 px (fields.css) od okraja 14 px */
+:is(.collection-list, .list-drawer) .table :is(#heading-_select, .cell-_select) {
+  width: 44px;
+  padding: 0 0 0 14px;
+}
+
+:is(.collection-list, .list-drawer) .table :is(th, td):first-child:not(.cell-_select) {
+  padding-inline-start: 14px;
+}
+
+/* Riadky: bez prúžkov Payloadu, hover len pri myši, vybraný riadok jemne v akcente */
+:is(.collection-list, .list-drawer) .table tbody tr:nth-child(odd) {
+  background: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.collection-list, .list-drawer) .table tbody tr:hover td {
+    background: var(--hover);
+  }
+}
+
+:is(.collection-list, .list-drawer) .table tbody tr:has(.cell-_select .checkbox-input--checked) td {
+  background: var(--kit-row-selected);
+}
+
+:is(.collection-list, .list-drawer) .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Text v bunke na jeden riadok (Payload ho zalamuje na 4 riadky) */
+:is(.collection-list, .list-drawer) .table [class^='cell'] > :is(p, span, a) {
+  display: block;
+  max-width: 40ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prvý stĺpec = odkaz na detail (Názov): --ink 500, podčiarknutie až pri hoveri */
+:is(.collection-list, .list-drawer) .table td:is(:first-child, .cell-_select + td) a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.collection-list, .list-drawer)
+    .table
+    td:is(:first-child, .cell-_select + td)
+    a:not(.kit-cell-link):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Vlastné bunky kitu si nechajú svoje rozloženie */
+:is(.collection-list, .list-drawer)
+  .table
+  [class^='cell']
+  > :is(.kit-pills, .kit-people, .kit-status-pill, .kit-title, .kit-cell-link) {
+  display: inline-flex;
+  max-width: none;
+  overflow: visible;
+}
+
+:is(.collection-list, .list-drawer) .table [class^='cell'] > :is(.kit-time, .kit-toggle) {
+  display: inline-block;
+  max-width: none;
+  overflow: visible;
+}
+
+/* Náhľad súboru v uploadoch (Médiá) = rovnaký rozmer ako náhľad článku */
+:is(.collection-list, .list-drawer) .table .thumbnail {
+  width: 44px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--r-1);
+  overflow: hidden;
+  background: var(--seg);
+}
+
+:is(.collection-list, .list-drawer) .table .thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Hlavička stĺpca s radením: šípky len pri aktívnom radení, hoveri a fokuse */
+:is(.collection-list, .list-drawer) .table .sort-column {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+:is(.collection-list, .list-drawer) .table .sort-column__label {
+  color: inherit;
+}
+
+:is(.collection-list, .list-drawer) .table .sort-column__buttons {
+  display: inline-flex;
+  gap: 0;
+}
+
+:is(.collection-list, .list-drawer) .table .sort-column__button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--r-0);
+  opacity: 0;
+  color: var(--muted-2);
+}
+
+:is(.collection-list, .list-drawer) .table .sort-column__button.sort-column--active {
+  opacity: 1;
+  color: var(--ink);
+}
+
+:is(.collection-list, .list-drawer) .table th:has(.sort-column--active) {
+  color: var(--ink);
+}
+
+:is(.collection-list, .list-drawer) .table th:focus-within .sort-column__button {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.collection-list, .list-drawer) .table th:hover .sort-column__button {
+    opacity: 1;
+  }
+
+  :is(.collection-list, .list-drawer) .table .sort-column__button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+/* ---------- Lišta hromadných akcií ---------- */
+.collection-list .list-selection {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: var(--r-3);
+  background: var(--inverse);
+  box-shadow: var(--shadow-bar);
+  color: var(--on-inverse);
+  font-size: 13.5px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--dur-toast) ease,
+    translate var(--dur-toast) ease;
+}
+
+@starting-style {
+  .collection-list .list-selection {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+/* Obmedzený pohyb: lišta sa len prelína */
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .collection-list .list-selection {
+      translate: none;
+    }
+  }
+}
+
+/* Lišta je v strede hlavnej plochy, nie celého okna */
+@media (min-width: 769px) {
+  .template-default--nav-open .collection-list .list-selection {
+    left: calc(50% + var(--nav-width) / 2);
+  }
+}
+
+/* Počet vybraných a deliaca čiara; pomlčky Payloadu medzi skupinami preč */
+.collection-list .list-selection > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-list .list-selection > span:first-child::after {
+  content: '';
+  width: 1px;
+  height: 18px;
+  margin-right: 4px;
+  background: var(--inverse-line);
+}
+
+.collection-list .list-selection > span:not(:first-child) {
+  display: none;
+}
+
+.collection-list .list-selection__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.collection-list .list-selection .btn {
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  box-shadow: none;
+  color: var(--on-inverse);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.collection-list .list-selection .btn .btn__content {
+  padding: 0;
+}
+
+.collection-list .list-selection #select-all-across-pages {
+  color: var(--on-inverse-muted);
+}
+
+.collection-list .list-selection .delete-documents__toggle {
+  color: var(--on-inverse-danger);
+}
+
+.collection-list .list-selection .btn:focus-visible {
+  outline: 2px solid var(--on-inverse);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .collection-list .list-selection .btn:hover {
+    background: color-mix(in oklab, var(--on-inverse) 12%, transparent);
+  }
+}
+
+/* Mobil: Payload dáva výber do pevného pruhu dole cez celú šírku — pruh bez plochy */
+.collection-list .collection-list__list-selection {
+  height: 0;
+  padding: 0;
+  background: none;
+}
+
+.collection-list .collection-list__list-selection-actions:empty {
+  display: none;
+}
+
+/* ---------- Stránkovanie: „1–8 z 11“ vľavo, strany vpravo ---------- */
+.collection-list .page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.collection-list .page-controls__page-info {
+  order: -1;
+  margin: 0 auto 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-list .paginator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.collection-list .paginator__page,
+.collection-list .clickable-arrow {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.collection-list .paginator__page--is-current {
+  background: var(--sunken);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Šípky: predchádzajúca pred stranami, nasledujúca za nimi; orámované */
+.collection-list .clickable-arrow {
+  width: 32px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.collection-list .clickable-arrow--left {
+  order: -1;
+}
+
+.collection-list .clickable-arrow--right {
+  order: 1;
+}
+
+.collection-list .clickable-arrow--is-disabled {
+  border-color: var(--line-soft);
+  color: var(--faint-2);
+  cursor: default;
+}
+
+.collection-list .paginator__separator {
+  color: var(--muted-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .collection-list .paginator__page:not(.paginator__page--is-current):hover,
+  .collection-list .clickable-arrow:not(.clickable-arrow--is-disabled):hover {
+    background: var(--hover);
+  }
+}
+
+.collection-list .per-page .popup-button {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Prázdny stav ---------- */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 300px;
+  margin-top: 18px;
+  padding: 32px;
+  text-align: center;
+}
+
+/* Ilustrácia: zadná a predná karta (84 × 64) */
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results::before,
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results::after {
+  content: '';
+  order: -2;
+  box-sizing: border-box;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results::before {
+  width: 64px;
+  height: 46px;
+  margin-left: 20px;
+  border-radius: var(--r-2);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results::after {
+  order: -1;
+  width: 84px;
+  height: 50px;
+  /* predná karta prekrýva zadnú od 14 px (spolu 64 px) */
+  margin-top: -44px;
+  border-radius: var(--r-3);
+  background:
+    linear-gradient(var(--line-dash), var(--line-dash)) 10px 10px / 38px 5px no-repeat,
+    linear-gradient(var(--line-soft), var(--line-soft)) 10px 20px / 51px 4px no-repeat,
+    linear-gradient(var(--line-soft), var(--line-soft)) 10px 29px / 29px 4px no-repeat,
+    var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-peek);
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results p {
+  max-width: 300px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .no-results__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+:is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+  .no-results__actions
+  .btn {
+  /* Payload tu vykreslí <a class="btn"> (display: block) → text by bol hore */
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: var(--accent);
+  box-shadow: var(--shadow-btn);
+  color: var(--on-accent);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 768px) {
+  .template-default > .template-default__wrap:has(> :is(.collection-list, .kit-list)) {
+    /* Payload dáva na mobile min-width: 100 % → s okrajom by karta pretiekla */
+    min-width: 0;
+    min-height: calc(100dvh - 16px);
+    margin: 8px;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list) {
+    --kit-list-pad: 14px;
+    margin-top: 0;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    > .collection-list__wrap {
+    padding-top: 4px;
+  }
+
+  /*
+   *   [názov]                 [vytvoriť]
+   *   [popis]
+   *   [hľadať ……………………………………………]
+   *   [prepínač …]   [Stĺpce] [Filtre]
+   */
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .list-header__title {
+    grid-column: 1 / span 2;
+    align-self: center;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .list-header__after-header-content {
+    grid-column: 1 / -1;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .list-header__title-actions {
+    grid-row: 1;
+    align-self: center;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .search-filter,
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .search-bar > svg {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin-top: 14px;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .search-filter {
+    width: 100%;
+  }
+
+  /*
+   * Riadok nástrojov na mobile: [prepínač] … [radenie][Stĺpce][Filtre], pod ním filtre stavu.
+   * Miesto pre Stĺpce a Filtre drží prázdny prvok na konci prvého riadku (::after).
+   */
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list) .kit-list-toolbar,
+  .kit-list[data-view='gallery'] .kit-list-toolbar {
+    grid-row: 4;
+    margin-top: 12px;
+    padding-right: 0;
+  }
+
+  .kit-list-toolbar::after {
+    content: '';
+    order: 1;
+    width: calc(var(--kit-pill-where-w) + var(--kit-pill-columns-w) + 4px);
+  }
+
+  .kit-list[data-view='gallery'] .kit-list-toolbar::after {
+    width: var(--kit-pill-where-w);
+  }
+
+  .kit-chips {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .search-bar__actions
+    > :is(.list-controls__toggle-columns, .list-controls__toggle-where) {
+    grid-row: 4;
+    margin-top: 14px;
+  }
+
+  /* Prepínač a radenie len s ikonou (text ostáva pre čítačky), bez deliacej čiary */
+  .kit-list-toolbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kit-list-toolbar__sep {
+    display: none;
+  }
+
+  .kit-list-toolbar__sort {
+    padding: 0 8px;
+  }
+
+  :is(.template-default__wrap > .collection-list, .kit-list > .collection-list)
+    .list-header__title-actions
+    .btn:not(.list-create-new-doc__create-new-button) {
+    display: none;
+  }
+}

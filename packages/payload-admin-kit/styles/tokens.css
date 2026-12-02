@@ -1,0 +1,259 @@
+/*
+ * Tokeny adminu „obsah ako dokument“.
+ *
+ * Časť 1 = doslovná kópia design/cms-admin-design/tokens.css (farby oboch režimov + pohyb).
+ * Neupravovať ručne — pri novej verzii návrhu súbor znova skopírovať.
+ * Časť 2 = premenné šablóny (akcent, písma) a aliasy pre staršie moduly kitu.
+ *
+ * Jediný súbor kitu, v ktorom smú byť farby zapísané priamo (hex, rgb). Ostatné CSS kitu
+ * používajú len var(--…) — stráži to src/styles.test.ts.
+ */
+
+/* ==========================================================================
+ * 1. design/cms-admin-design/tokens.css (doslova)
+ * ========================================================================== */
+
+/* Farebné tokeny — svetlý (predvolený) a tmavý režim */
+:root{
+  --ground:#F4F4F1;
+  --surface:#FFFFFF;
+  --surface-2:#FCFCFB;
+  --surface-3:#FAFAF8;
+  --hover:#F6F6F3;
+  --selected:#F2F2EF;
+  --sunken:#F0F0EC;
+  --sunken-2:#ECEBE7;
+  --pane:#E9E8E3;
+  --seg:#DDDCD6;
+  --line:#E4E3DE;
+  --line-2:#E7E6E1;
+  --line-3:#ECEBE6;
+  --line-soft:#EFEEEA;
+  --line-dash:#DAD9D3;
+  --ink:#1B1B19;
+  --ink-strong:#141413;
+  --ink-2:#2B2B28;
+  --text-2:#45453F;
+  --muted:#5E5E58;
+  --muted-2:#6B6B64;
+  --faint:#8A8A82;
+  --faint-2:#B5B5AD;
+  --inverse:#1B1B19;
+  --warn-bg:#FBF3E2;
+  --warn-fg:#7A4E00;
+  --warn-line:#E0B25A;
+  --ok-bg:#E8F3EA;
+  --ok-fg:#2F5B36;
+  --ok-fg-2:#2F6B3B;
+  --info-bg:#E8EEFB;
+  --info-fg:#1F4594;
+  --link:#1A4DB3;
+  --danger:#B42318;
+  --danger-solid:#C4321F;
+  --add-bg:#E3F4E6;
+  --add-fg:#1E5B2C;
+  --del-bg:#FCE8E6;
+  --del-fg:#9B1C12;
+  --skeleton:#EEEDE9;
+  --scrim:rgba(20,20,18,0.32);
+  color-scheme:light
+}
+
+html[data-theme="dark"]{
+  --ground:#0F0F0E;
+  --surface:#191918;
+  --surface-2:#171716;
+  --surface-3:#1D1D1C;
+  --hover:#232321;
+  --selected:#272725;
+  --sunken:#222220;
+  --sunken-2:#242422;
+  --pane:#121211;
+  --seg:#2B2B29;
+  --line:#30302D;
+  --line-2:#2D2D2A;
+  --line-3:#30302D;
+  --line-soft:#262624;
+  --line-dash:#3C3C38;
+  --ink:#EDEDE9;
+  --ink-strong:#F6F6F3;
+  --ink-2:#DADAD5;
+  --text-2:#C3C3BC;
+  --muted:#A8A8A1;
+  --muted-2:#9C9C95;
+  --faint:#808079;
+  --faint-2:#5E5E59;
+  --inverse:#30302D;
+  --warn-bg:#3A2C10;
+  --warn-fg:#F2C46E;
+  --warn-line:#8A6420;
+  --ok-bg:#16301F;
+  --ok-fg:#93D7A6;
+  --ok-fg-2:#93D7A6;
+  --info-bg:#1A2647;
+  --info-fg:#AFC3F7;
+  --link:#8EB2FF;
+  --danger:#FF8A80;
+  --danger-solid:#C4321F;
+  --add-bg:#173222;
+  --add-fg:#9BE0AE;
+  --del-bg:#3A1916;
+  --del-fg:#FFA49A;
+  --skeleton:#262624;
+  --scrim:rgba(0,0,0,0.55);
+  color-scheme:dark
+}
+
+/* Pohyb — pravidlá z artboardu návrhu */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);--dur-press:160ms;--dur-pop:200ms;--dur-modal:250ms;--dur-toast:400ms}
+button,a,input,textarea{transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,scale var(--dur-press) var(--ease-out)}
+button:not(:disabled):active{scale:0.97}
+@media (hover:hover) and (pointer:fine){.cms-hov:not([aria-current="page"]):hover{background-color:var(--hover) !important}}
+.cms-pop{transform-origin:top left;transition:opacity var(--dur-pop) var(--ease-out),scale var(--dur-pop) var(--ease-out)}
+.cms-fmt{transition:opacity 125ms var(--ease-out)}
+.cms-modal{transform-origin:center;transition:opacity var(--dur-modal) var(--ease-out),scale var(--dur-modal) var(--ease-out)}
+.cms-scrim{transition:opacity var(--dur-modal) var(--ease-out)}
+.cms-toast{transition:opacity var(--dur-toast) ease,translate var(--dur-toast) ease}
+.cms-peek{transition:opacity 220ms var(--ease-out),translate 220ms var(--ease-out)}
+@starting-style{.cms-pop{opacity:0;scale:0.95}.cms-fmt{opacity:0}.cms-modal{opacity:0;scale:0.96}.cms-scrim{opacity:0}.cms-toast{opacity:0;translate:0 100%}.cms-peek{opacity:0;translate:12px 0}}
+@media (prefers-reduced-motion:reduce){button:not(:disabled):active{scale:none}@starting-style{.cms-pop,.cms-modal{scale:1}.cms-toast,.cms-peek{translate:none}}}
+
+/* ==========================================================================
+ * 2. Premenné šablóny (nie sú v tokens.css návrhu)
+ * ========================================================================== */
+
+:root {
+  /*
+   * Akcent. Projekt ho mení cez option kitu `accent`
+   * (src/theme/ThemeVars.tsx prepíše --accent so silnejšou špecificitou).
+   */
+  --accent: #2f5bea;
+  --accent-hover: color-mix(in oklab, var(--accent), black 12%);
+  /* Jemná plocha (aktívna položka, vybraný riadok) — „accent 12 %, var(--surface)“ */
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  /* Fokus ring polí — „0 0 0 3px, accent 18 %, transparent“ */
+  --accent-ring: color-mix(in oklab, var(--accent) 18%, transparent);
+  /* Text na akcente a na --danger-solid */
+  --on-accent: #ffffff;
+
+  /*
+   * Písma. Projekt ich načíta cez next/font len v src/app/(payload)/layout.tsx
+   * (premenné --font-inter, --font-jetbrains-mono, voliteľne --font-newsreader,
+   * --font-space-grotesk). Bez nich ostane systémové písmo.
+   * {{titleFamily}} → --font-title (option kitu `titleFont`, predvolene Inter).
+   */
+  --font-ui: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-title: var(--font-ui);
+  --font-mono: var(--font-jetbrains-mono, 'JetBrains Mono'), ui-monospace, monospace;
+
+  /*
+   * Polomery. Návrhy používajú 3–16 px; zaokrúhlené na päť stupňov:
+   * 3–5 → r-0, 6–7 → r-1, 8–9 → r-2, 10–12 → r-3, 14–16 → r-4. Mimo tokens.css len var(--r-*), 0.
+   */
+  --r-0: 4px; /* drobnosti ≤ 22 px: checkbox, kbd, zvýraznenie v texte */
+  --r-1: 6px; /* čip, malý štítok, ikona v riadku */
+  --r-2: 8px; /* ikonové tlačidlo, položka menu, pole */
+  --r-3: 10px; /* tlačidlo, karta v zozname */
+  --r-4: 14px; /* dialóg, karta, panel */
+  --r-pill: 999px;
+  --r-round: 50%;
+
+  /* Hustota: výška riadku navigácie/zoznamu, tlačidla a poľa */
+  --row-h: 32px;
+  --ctl-h: 34px;
+  --field-h: 38px; /* pole formulára; prihlásenie má 40 px */
+
+  /* Tiene (tokens.css návrhu ich nemá; v oboch režimoch rovnaké ako v návrhu) */
+  --shadow-ring: 0 0 0 1px rgba(20, 20, 18, 0.06);
+  --shadow-btn: 0 1px 2px rgba(20, 20, 18, 0.12);
+  --shadow-pop: 0 16px 40px rgba(20, 20, 18, 0.14);
+  --shadow-modal: 0 24px 64px rgba(20, 20, 18, 0.28), 0 0 0 1px rgba(20, 20, 18, 0.08);
+  /* R3 */
+  /* aktívna položka bočného panela */
+  --shadow-item: 0 0 0 1px rgba(20, 20, 18, 0.06), 0 1px 2px rgba(20, 20, 18, 0.06);
+  /* hlavná plocha (karta vedľa bočného panela) */
+  --shadow-panel: 0 0 0 1px rgba(20, 20, 18, 0.06), 0 1px 3px rgba(20, 20, 18, 0.04);
+  /* pole hľadania v bočnom paneli */
+  --shadow-field: 0 1px 1px rgba(20, 20, 18, 0.03);
+  /* veľké pole hľadania na Prehľade */
+  --shadow-search: 0 1px 2px rgba(20, 20, 18, 0.04), 0 6px 18px rgba(20, 20, 18, 0.04);
+  /* R4 */
+  /* lišta hromadných akcií na --inverse: text, tlmený text, „Vymazať“, deliaca čiara */
+  --on-inverse: #ffffff;
+  --on-inverse-muted: #d6d6d1;
+  --on-inverse-danger: #ffa49a;
+  /* bodka „Neuložené zmeny“ v lište na --inverse */
+  --on-inverse-warn: #f2c46e;
+  --inverse-line: rgba(255, 255, 255, 0.18);
+  --shadow-bar: 0 16px 40px rgba(20, 20, 18, 0.24);
+  /* aktívny segment prepínača Galéria / Tabuľka */
+  --shadow-seg: 0 1px 2px rgba(20, 20, 18, 0.08);
+  /* rýchly náhľad (panel z boku) */
+  --shadow-peek: 0 0 0 1px rgba(20, 20, 18, 0.06), 0 8px 28px rgba(20, 20, 18, 0.06);
+  /* bodka v štítku stavu: publikované, koncept, naplánované */
+  --dot-ok: #2f8c50;
+  --dot-warn: #b7791f;
+  --dot-info: var(--accent);
+  /* šrafovanie náhľadu bez obrázka */
+  --placeholder-stripes: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.07) 0 2px,
+    transparent 2px 9px
+  );
+  /* R5 */
+  /* plávajúca lišta formátovania .cms-fmt na --inverse */
+  --shadow-fmt: 0 10px 28px rgba(20, 20, 18, 0.22), 0 2px 6px rgba(20, 20, 18, 0.12);
+  /* aktívne tlačidlo na --inverse (Tučné) */
+  --inverse-selected: rgba(255, 255, 255, 0.14);
+  /* lišta akcií bloku */
+  --shadow-block-bar: 0 4px 14px rgba(20, 20, 18, 0.08);
+  /* čiara a okraj tlačidla „Vložiť blok“ (akcent cez color-mix) */
+  --insert-line: color-mix(in srgb, var(--accent) 35%, transparent);
+  --insert-border: color-mix(in srgb, var(--accent) 40%, var(--surface));
+  /* R7a */
+  /* odznak videa na dlaždici */
+  --media-badge-bg: rgba(20, 20, 18, 0.72);
+  /* krúžok bodu záujmu */
+  --shadow-focal: 0 0 0 1px rgba(20, 20, 18, 0.35), 0 2px 8px rgba(20, 20, 18, 0.3);
+  /* karta prihlásenia */
+  --shadow-card: 0 0 0 1px rgba(20, 20, 18, 0.06), 0 10px 30px rgba(20, 20, 18, 0.06);
+  /*
+   * Mini náhľad webu (Menu a pätička) — ostáva svetlý aj v tmavom admine, preto pevné
+   * hodnoty, nie tokeny časti 1, ktoré sa v tmavom režime menia.
+   */
+  --site-pane: #e9e8e3;
+  --site-surface: #ffffff;
+  --site-ink: #141413;
+  --site-text: #45453f;
+  --site-line: #f0efeb;
+  --site-ring: 0 0 0 1px rgba(20, 20, 18, 0.06);
+  --site-ring-2: 0 0 0 1px rgba(20, 20, 18, 0.08);
+  /* R6 */
+  /* karta živého náhľadu na --pane (vnútorná linka) */
+  --shadow-pane: inset 0 0 0 1px rgba(20, 20, 18, 0.05);
+  /* rám webu v náhľade: linka a tieň (radius a rozmery delí mierka náhľadu) */
+  --site-frame-line: rgba(20, 20, 18, 0.08);
+  --site-frame-shadow: rgba(20, 20, 18, 0.1);
+  /* R8 (audit kontrastu): akcent ako farba textu — v tmavom režime zosvetlený (nižšie) */
+  --accent-text: var(--accent);
+  /* R8 */
+  /* notifikácia na --inverse (úspech, info) a svetlá s linkou (chyba, varovanie) */
+  --shadow-toast: 0 10px 28px rgba(20, 20, 18, 0.2);
+  --shadow-toast-light: 0 0 0 1px var(--line), 0 10px 28px rgba(20, 20, 18, 0.12);
+}
+
+/*
+ * R8: akcent #2F5BEA na tmavom --surface má len 3.18 : 1. Text v akcente (odkazy, štítky,
+ * aktívne položky) má v tmavom režime svetlosť aspoň 0.72 (OKLCH) — pre každý akcent projektu
+ * aspoň 4.5 : 1; plochy, linky a fokus ostávajú v --accent.
+ */
+html[data-theme='dark'] {
+  /* záloha bez relatívnych farieb (pre predvolený akcent 7 : 1) */
+  --accent-text: color-mix(in oklab, var(--accent), white 40%);
+}
+
+@supports (color: oklch(from red max(l, 0.5) c h)) {
+  html[data-theme='dark'] {
+    --accent-text: oklch(from var(--accent) max(l, 0.72) c h);
+  }
+}

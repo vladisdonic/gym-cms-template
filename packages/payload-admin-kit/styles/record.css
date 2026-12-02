@@ -1,0 +1,247 @@
+/*
+ * Záznam: formulár globalu s mini náhľadom webu v pravom stĺpci.
+ * Náhľad (`kitRecord.preview` → RecordPreview) je vždy svetlý — `--site-*` z tokens.css
+ * sa v tmavom režime nemenia, lebo ukazujú web, nie admin.
+ */
+
+/* ---------- Rozloženie: polia vľavo, náhľad vpravo (flex 999 1 420px / 1 1 340px) ---------- */
+/* Stĺpce podľa šírky formulára, nie okna (bočný panel, živý náhľad ho zužujú) */
+:has(> .render-fields > .kit-record-preview) {
+  container-type: inline-size;
+}
+
+.render-fields:has(> .kit-record-preview) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  column-gap: 32px;
+  align-items: start;
+}
+
+.render-fields:has(> .kit-record-preview) > * {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.render-fields > .kit-record-preview {
+  position: sticky;
+  top: 16px;
+  grid-column: 2;
+  grid-row: 1 / span 40;
+}
+
+/* ---------- Rám náhľadu ---------- */
+.kit-record-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kit-record-preview__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kit-record-preview__label {
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kit-record-preview__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok-fg-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kit-record-preview__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-round);
+  background: var(--dot-ok);
+}
+
+/* ---------- Mini web (stavebné prvky pre projekty) ---------- */
+.kit-site {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--r-3);
+  background: var(--site-pane);
+  color: var(--site-ink);
+  color-scheme: light;
+  font-family: var(--font-ui);
+  line-height: 1.4;
+}
+
+/* Hlavička na desktope (karta cez celú šírku) */
+.kit-site__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-2);
+  background: var(--site-surface);
+  box-shadow: var(--site-ring);
+  color: var(--site-ink);
+}
+
+.kit-site__spacer {
+  flex: 1;
+}
+
+.kit-site__brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kit-site__brand--small {
+  gap: 6px;
+  font-size: 11px;
+}
+
+.kit-site__mark {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-0);
+  background: var(--accent);
+}
+
+.kit-site__brand--small .kit-site__mark {
+  width: 14px;
+  height: 14px;
+}
+
+.kit-site__link {
+  color: var(--site-text);
+  font-size: 11.5px;
+}
+
+.kit-site__cta {
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kit-site__cta--block {
+  margin-top: 8px;
+  padding: 7px 10px;
+  text-align: center;
+}
+
+/* Hlavička na mobile (telefón 200 px s otvoreným menu) */
+.kit-site__phone {
+  align-self: center;
+  width: 200px;
+  overflow: hidden;
+  border-radius: var(--r-4);
+  background: var(--site-surface);
+  box-shadow: var(--site-ring-2);
+  color: var(--site-ink);
+}
+
+.kit-site__phone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.kit-site__burger {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kit-site__burger > span {
+  width: 14px;
+  height: 1.5px;
+  background: var(--site-ink);
+}
+
+.kit-site__menu {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px 12px;
+  font-size: 12px;
+}
+
+.kit-site__menu-item {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.kit-site__menu-item:last-of-type {
+  border-bottom: 0;
+}
+
+/* Pätička: stĺpce odkazov a spodný riadok */
+.kit-site__bar--footer {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.kit-site__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 12px;
+}
+
+.kit-site__col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kit-site__col-title {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kit-site__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--site-line);
+  color: var(--site-text);
+  font-size: 11px;
+}
+
+.kit-site__underline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Úzky formulár (420 + 32 + 340 px sa nezmestí): náhľad pod poľami ---------- */
+@container (max-width: 791px) {
+  .render-fields:has(> .kit-record-preview) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .render-fields > .kit-record-preview {
+    position: static;
+    grid-column: 1;
+    grid-row: auto;
+    order: 99;
+    margin-top: 12px;
+  }
+}

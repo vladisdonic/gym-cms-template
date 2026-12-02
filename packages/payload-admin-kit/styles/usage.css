@@ -1,0 +1,85 @@
+/*
+ * „Použité na webe · N“: zoznam v ráme
+ * s riadkami „dokument / miesto“, oddelenými jemnou čiarou.
+ */
+.kit-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.kit-usage__title {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.kit-usage__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-usage[aria-busy='true'] {
+  min-height: 60px;
+}
+
+.kit-usage__list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  list-style: none;
+}
+
+.kit-usage__list > li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.kit-usage__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .kit-usage__item:hover {
+    background: var(--hover);
+  }
+}
+
+.kit-usage__item:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: -2px;
+}
+
+.kit-usage__doc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kit-usage__where {
+  flex: none;
+  max-width: 50%;
+  color: var(--muted-2);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-usage__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}

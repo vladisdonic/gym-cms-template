@@ -1,0 +1,200 @@
+/*
+ * Paleta príkazov ⌘K, návrh (showPalette) a
+ * návrh . Triedy kit-cmd* sú z src/command/CommandPalette.tsx (natívny <dialog>).
+ * Bez animácie — otvára sa z klávesnice desiatky krát denne.
+ */
+
+/* Rám dialógu zdieľa aj prehľad skratiek (.kit-keys, shortcuts.css). */
+.kit-cmd,
+.kit-keys {
+  width: calc(100% - 32px);
+  max-width: 620px;
+  max-height: none;
+  margin: 120px auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-modal);
+  color: var(--ink);
+  font: 400 14px/1.4 var(--font-ui);
+  overflow: hidden;
+}
+
+.kit-cmd::backdrop,
+.kit-keys::backdrop {
+  background: var(--scrim);
+}
+
+/* Pole hľadania */
+.kit-cmd__in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.kit-cmd__in > .kit-i {
+  width: 18px;
+  height: 18px;
+  color: var(--muted-2);
+}
+
+.kit-cmd__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: inherit;
+  font-size: 16.5px;
+}
+
+.kit-cmd__input::placeholder {
+  color: var(--muted-2);
+}
+
+.kit-cmd__esc,
+.kit-keys__esc {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  background: var(--ground);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+/* Výsledky */
+.kit-cmd__list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(60vh, 440px);
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kit-cmd__list:empty {
+  display: none;
+}
+
+.kit-cmd__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.kit-cmd__lab {
+  padding: 12px 10px 4px;
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kit-cmd__group:first-child .kit-cmd__lab {
+  padding-top: 8px;
+}
+
+.kit-cmd__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: var(--r-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.kit-cmd__item > .kit-i {
+  color: var(--muted-2);
+}
+
+.kit-cmd__item--sel {
+  background: var(--selected);
+}
+
+.kit-cmd__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-cmd__text strong {
+  font-weight: 600;
+}
+
+.kit-cmd__sub {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-cmd__enter {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+/* Prázdny stav */
+.kit-cmd__empty {
+  margin: 0;
+  padding: 16px 18px 4px;
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+/* Nápovedy klávesov */
+.kit-cmd__hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.kit-cmd__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-cmd__esc:hover,
+  .kit-keys__esc:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 768px) {
+  .kit-cmd,
+  .kit-keys {
+    margin-top: 16px;
+  }
+
+  /* Na dotykovom displeji nie je ⌘↵ ani šípky */
+  .kit-cmd__hints {
+    display: none;
+  }
+}

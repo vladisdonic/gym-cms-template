@@ -1,0 +1,165 @@
+/* UI primitíva so štruktúrou (gg.css). */
+
+/* Print — fotka v bielom ráme; pootočenie z <Print tilt>, pri hoveri sa vyrovná. */
+.print {
+  background: var(--bone);
+  padding: 10px 10px 0;
+  margin: 0;
+  transition: transform 0.45s var(--ease-out-gg);
+}
+.print img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.print .m {
+  font-size: 11px;
+  padding: 9px 1px 11px;
+}
+.print.is-tilt {
+  transform: rotate(var(--tilt));
+}
+.print.is-tilt:hover {
+  transform: rotate(0) translateY(-6px);
+}
+
+/* Hlavička sekcie */
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-bottom: 44px;
+}
+.sec-head-t {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sec-head-p {
+  font-size: var(--tx);
+  line-height: 1.5;
+  color: var(--mute);
+  max-width: 400px;
+}
+
+/* Rad tlačidiel (CTA, hero, kontakt) */
+.btn-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Vstupenka cenníka */
+.ticket {
+  background: var(--bone);
+  color: var(--ink);
+  padding: 24px 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.35s var(--ease-out-gg);
+}
+.ticket:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+.ticket.hl {
+  background: var(--accent-solid);
+  color: #fff;
+}
+/* Mono popisky na červenej vstupenke plnou bielou (s opacity .75 mali 2,9 : 1) — . */
+.ticket.hl .m {
+  opacity: 1;
+}
+.ticket .m {
+  color: inherit;
+  opacity: 0.75;
+}
+.ticket-desc {
+  font-size: var(--tx-s);
+  line-height: 1.45;
+}
+.ticket-stub {
+  margin: auto -22px 0;
+  border-top: 2px dashed currentColor;
+  padding: 12px 22px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* FAQ — natívne <details> */
+.faq details {
+  border-top: 1px solid var(--line);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 0;
+  font-size: var(--tx-m);
+  min-height: 44px;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq .pm {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
+  color: var(--accent);
+  font-family: var(--f-mono);
+  font-size: 18px; /* znak + v 32 px štvorci, nie text — mimo --tx-* */
+}
+.faq details[open] .pm {
+  transform: rotate(45deg);
+  border-color: var(--accent);
+}
+.faq .ans {
+  padding: 0 0 24px;
+  font-size: var(--tx);
+  line-height: 1.55;
+  color: var(--text-soft);
+  max-width: 780px;
+}
+
+/* CTA pás */
+.cta-band {
+  border-top: 1px solid var(--line);
+  padding: 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  background:
+    radial-gradient(70% 120% at 100% 0%, var(--forest2) 0%, rgba(12, 12, 11, 0) 100%), var(--ink);
+}
+.cta-band-t {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .faq summary {
+    font-size: var(--tx);
+  }
+  .cta-band {
+    padding: 28px 20px;
+  }
+}

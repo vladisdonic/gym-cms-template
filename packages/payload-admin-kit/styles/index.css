@@ -1,0 +1,30 @@
+/*
+ * @gym-cms/admin-kit — CSS adminu. Projekt ho importuje v src/app/(payload)/layout.tsx.
+ * Štýly Payloadu sú v @layer payload-default, preto tu nevrstvený CSS vyhrá bez !important.
+ * Každá fáza (A1+) pridá len jeden riadok @import so svojím súborom.
+ */
+@import './tokens.css';
+@import './theme.css';
+@import './branding.css';
+@import './login.css';
+@import './fields.css';
+@import './nav.css';
+@import './dashboard.css';
+@import './list.css';
+@import './media.css';
+@import './record.css';
+@import './edit.css';
+@import './publish.css';
+@import './versions.css';
+@import './panel.css';
+@import './usage.css';
+@import './relation.css';
+@import './position.css';
+@import './command.css';
+@import './live-preview.css';
+@import './field-focus.css';
+@import './states.css';
+@import './shortcuts.css';
+@import './doc-header.css';
+@import './unsaved.css';
+@import './empty.css';

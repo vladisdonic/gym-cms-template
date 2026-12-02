@@ -1,0 +1,24 @@
+{
+  "name": "@gym-cms/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "MCP server nad obsahom webu na Payload 3 (Claude, ChatGPT) ako Payload plugin: nástroje z configu, rich text cez Markdown, nahratie fotky z URL, OAuth 2.1.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./rsc": "./src/exports/rsc.ts",
+    "./next": "./src/exports/next.ts"
+  },
+  "dependencies": {
+    "@payloadcms/plugin-mcp": "3.93.0",
+    "zod": "^3.25.50",
+    "jose": "5.10.0"
+  },
+  "peerDependencies": {
+    "@payloadcms/richtext-lexical": "3.93.0",
+    "next": "16.4.6",
+    "payload": "3.93.0",
+    "react": "19.2.9"
+  }
+}

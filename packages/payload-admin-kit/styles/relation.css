@@ -1,0 +1,106 @@
+/*
+ * Hover karta na vzťahu. Handoff ju nekreslí — odvodené z tokenov a peeku
+ * (povrch, rám --line-2, polomer 10, tieň dropdownu). Karta je pod poľom a nezakryje
+ * tlačidlá zrušiť / zoznam / pridať.
+ */
+.kit-relation {
+  position: relative;
+}
+
+.kit-relation-card {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: start;
+  width: min(280px, 100vw - 32px);
+  padding: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  animation: kit-relation-in 120ms ease-out;
+}
+
+@keyframes kit-relation-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-relation-card {
+    animation: none;
+  }
+}
+
+.kit-relation-card__photo {
+  display: grid;
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: var(--r-round);
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.kit-relation-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kit-relation-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kit-relation-card__sub {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kit-relation-card__count {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-relation-card__open {
+  grid-column: 2;
+  justify-self: start;
+  color: var(--link);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.kit-relation-card__open:hover {
+  text-decoration: underline;
+}
+
+/* Obal nie je .field-type → okraj medzi poľami ako Payload (RenderFields) */
+.render-fields > .kit-relation {
+  margin-bottom: var(--spacing-field);
+}
+
+.render-fields > .kit-relation:last-child {
+  margin-bottom: 0;
+}

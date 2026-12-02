@@ -1,0 +1,261 @@
+/*
+ * Klávesové skratky: prehľad `?` (kit-keys, natívny <dialog>
+ * ako paleta), nápoveda po stlačení G (kit-keys-pending) a skratky v riadkoch palety
+ * (kit-cmd__keys). Triedy sú z src/shortcuts/. Bez animácie otvorenia — ako paleta
+ *; farby len z tokens.css.
+ */
+
+/* Kláves */
+.kit-keys__kbd,
+.kit-cmd__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  background: var(--ground);
+  color: var(--muted);
+  font: 600 11.5px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Prehľad skratiek */
+/* Prehľad skratiek: rám dialógu, pozadie a tlačidlo esc zdieľa s paletou (command.css). */
+.kit-keys {
+  max-width: 760px;
+  margin-top: 96px;
+}
+
+.kit-keys__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px 0 22px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.kit-keys__title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 15px/1.2 var(--font-ui);
+}
+
+.kit-keys__body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 32px;
+  max-height: min(72vh, 620px);
+  padding: 6px 22px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kit-keys__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kit-keys__lab {
+  margin: 0;
+  padding: 16px 0 6px;
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kit-keys__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-keys__rows[data-disabled] {
+  opacity: 0.45;
+}
+
+.kit-keys__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.kit-keys__row:last-child {
+  border-bottom: 0;
+}
+
+.kit-keys__label {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.kit-keys__keys {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+
+/* Prepínač rýchlych skratiek */
+.kit-keys__switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 2px 0 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-3);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.kit-keys__toggle {
+  position: relative;
+  flex: none;
+  /* Rovnaký vzhľad ako prepínač v zozname (.kit-toggle, list.css) */
+  width: 32px;
+  height: 20px;
+  margin: 1px 0 0;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+  cursor: pointer;
+  transition: background-color var(--dur-press) var(--ease-out);
+  appearance: none;
+}
+
+.kit-keys__toggle::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-round);
+  background: var(--on-accent);
+  box-shadow: var(--shadow-btn);
+  content: '';
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.kit-keys__toggle:checked {
+  background: var(--accent);
+}
+
+.kit-keys__toggle:checked::before {
+  transform: translateX(12px);
+}
+
+.kit-keys__toggle:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+.kit-keys__switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.kit-keys__switch-label {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.kit-keys__hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Nápoveda po G */
+.kit-keys-pending {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 10000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--muted);
+  font: 400 12.5px/1.3 var(--font-ui);
+  translate: -50% 0;
+}
+
+.kit-keys-pending__lab {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.kit-keys-pending__lab,
+.kit-keys-pending__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Skratky v riadkoch palety */
+.kit-cmd__keys {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.kit-cmd__key {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  /* Prepíše margin-top vyššie (command.css má rovnaké pravidlo, ale je načítané skôr). */
+  .kit-keys {
+    margin-top: 16px;
+  }
+
+  .kit-keys__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Na dotykovom displeji nie sú klávesy: skratky v palete a nápoveda po G sa skryjú. */
+@media (hover: none) {
+  .kit-cmd__keys,
+  .kit-keys-pending {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-keys__toggle,
+  .kit-keys__toggle::before {
+    transition: none;
+  }
+}
+
+/* Fokus po otvorení je na paneli (nie na tlačidle Esc) — panel nie je ovládací prvok. */
+.kit-keys__panel:focus {
+  outline: none;
+}

@@ -1,0 +1,371 @@
+/*
+ * Živý náhľad (A4) — návrh : písanie a web vedľa seba ako dve karty na --ground.
+ * Triedy kit-lp__* sú z live-preview/LivePreviewFrame.tsx. Rám nahrádza okno Payloadu
+ * (views.edit.livePreview) a okno Payloadu (.live-preview-window) obaľuje.
+ * Web v ráme ostáva svetlý aj v tmavom admine (--site-*); farby len cez tokeny.
+ */
+
+/* ==========================================================================
+   Rám náhľadu (prvky kitu)
+   ========================================================================== */
+
+/* Karta náhľadu: --pane, radius 14, lepí sa pod lištou */
+.kit-lp {
+  display: none;
+  flex-direction: column;
+  flex: 1.35 1 0;
+  min-width: 0;
+  position: sticky;
+  top: var(--doc-controls-height);
+  height: calc(100vh - var(--doc-controls-height) - 8px);
+  overflow: hidden;
+  border-radius: var(--r-4);
+  background: var(--pane);
+  box-shadow: var(--shadow-pane);
+  font: 400 13px/1.4 var(--font-ui);
+}
+
+.kit-lp--open {
+  display: flex;
+}
+
+.kit-lp__icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lišta: adresa so stavom · zariadenia a rozmer · obnoviť a nová karta */
+.kit-lp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 10px 12px;
+}
+
+.kit-lp__url {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-ring);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.kit-lp__url .kit-lp__icon {
+  width: 13px;
+  height: 13px;
+  color: var(--muted-2);
+}
+
+.kit-lp__addr {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kit-lp__query {
+  color: var(--muted-2);
+}
+
+/* Stav „Naživo“ (zelená bodka s pulzom) / „Načítava sa“ */
+.kit-lp__live {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--warn-fg);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.kit-lp__live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-round);
+  background: var(--dot-warn);
+}
+
+.kit-lp__live--ready {
+  color: var(--ok-fg-2);
+}
+
+.kit-lp__live--ready::before {
+  background: var(--dot-ok);
+}
+
+/* Pulz bodky (návrh: .cms-live) len cez transform a opacity — krúžok sa zväčší a zmizne */
+.kit-lp__live--ready::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: var(--r-round);
+  background: var(--dot-ok);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kit-lp__live--ready::after {
+    animation: kit-lp-pulse 2s var(--ease-out) infinite;
+  }
+
+  @keyframes kit-lp-pulse {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(2.7);
+    }
+  }
+}
+
+/* Zariadenia: segmentový prepínač na --seg, tlačidlá 32 × 28 */
+.kit-lp__device-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kit-lp__devices {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-2);
+  background: var(--seg);
+}
+
+.kit-lp__device {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.kit-lp__device[aria-checked='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-btn);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-lp__device[aria-checked='false']:hover {
+    color: var(--ink);
+  }
+}
+
+.kit-lp__size {
+  min-width: 64px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kit-lp__actions {
+  display: flex;
+  gap: 2px;
+}
+
+.kit-lp__btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-lp__btn:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+.kit-lp__device:focus-visible,
+.kit-lp__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kit-lp__btn:active {
+    scale: 0.97;
+  }
+
+  .kit-lp__btn {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      scale var(--dur-press) var(--ease-out);
+  }
+}
+
+/*
+ * Plocha: web v skutočnej šírke zariadenia (--kit-lp-w), zmenšený mierkou --kit-lp-scale,
+ * výška vyplní plochu (--kit-lp-h = výška / mierka). Hodnoty počíta LivePreviewFrame.
+ */
+.kit-lp__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 16px 18px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Rozloženie „Písať + náhľad“ — Interné triedy Payloadu (Payload 3.93)
+   ========================================================================== */
+
+/* Otvorený náhľad: plocha je --ground, editor a náhľad sú dve karty s medzerou 8 px */
+.template-default__wrap:has(.kit-lp--open) {
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.collection-edit:has(.kit-lp--open) .doc-controls,
+.collection-edit:has(.kit-lp--open) .doc-controls::before,
+.global-edit:has(.kit-lp--open) .doc-controls,
+.global-edit:has(.kit-lp--open) .doc-controls::before {
+  border-bottom: 0;
+  background: var(--ground);
+}
+
+.collection-edit__main-wrapper:has(> .kit-lp--open),
+.global-edit__main-wrapper:has(> .kit-lp--open) {
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+
+/* Editor: karta --surface, radius 14 */
+:is(.collection-edit__main, .global-edit__main):has(+ .kit-lp--open) {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+:is(.collection-edit__main, .global-edit__main):has(+ .kit-lp--open)::after {
+  content: none;
+}
+
+/* „Iba náhľad“: editor sa skryje (formulár a autosave bežia ďalej) */
+:is(.collection-edit__main, .global-edit__main):has(+ .kit-lp--only) {
+  display: none;
+}
+
+/* Okno Payloadu vypĺňa plochu kitu */
+.kit-lp .live-preview-window {
+  display: block;
+  position: static;
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+
+/* Breakpointy, rozmer a zoom Payloadu nahrádza prepínač v lište kitu */
+.kit-lp .live-preview-toolbar {
+  display: none;
+}
+
+/* Rám webu: --site-surface (svetlý aj v tmavom admine), radius 12 / 22 a tieň z návrhu.
+   Rám sa zmenšuje mierkou → radius a tieň sa delia mierkou, na obrazovke ostanú z návrhu. */
+.kit-lp .live-preview-window__main {
+  --kit-lp-px: calc(1px / var(--kit-lp-scale, 1));
+  --kit-lp-radius: 12px;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: var(--kit-lp-w, 100%);
+  height: var(--kit-lp-h, 100%);
+  padding: 0;
+  transform: translateX(-50%) scale(var(--kit-lp-scale, 1));
+  transform-origin: top center;
+  border-radius: calc(var(--kit-lp-radius) / var(--kit-lp-scale, 1));
+  overflow: hidden;
+  background: var(--site-surface);
+  box-shadow:
+    0 0 0 var(--kit-lp-px) var(--site-frame-line),
+    0 calc(12 * var(--kit-lp-px)) calc(32 * var(--kit-lp-px)) var(--site-frame-shadow);
+}
+
+.kit-lp__stage:is([data-device='tablet'], [data-device='mobile']) .live-preview-window__main {
+  --kit-lp-radius: 22px;
+}
+
+.kit-lp .live-preview-iframe {
+  display: block;
+  border: 0;
+}
+
+/* Tablet a mobil: editor a náhľad pod sebou, náhľad s pevnou výškou (nie prilepený) */
+@media (max-width: 1024px) {
+  .collection-edit__main-wrapper:has(> .kit-lp--open),
+  .global-edit__main-wrapper:has(> .kit-lp--open) {
+    flex-wrap: wrap;
+  }
+
+  :is(.collection-edit__main, .global-edit__main):has(+ .kit-lp--open) {
+    flex: 1 1 100%;
+  }
+
+  .kit-lp {
+    flex: 1 1 100%;
+    position: relative;
+    top: 0;
+    height: min(calc(100vh - var(--doc-controls-height) - 16px), 760px);
+  }
+
+  .kit-lp__size {
+    display: none;
+  }
+}

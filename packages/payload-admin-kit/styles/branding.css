@@ -1,0 +1,198 @@
+/*
+ * Branding a základ adminu: plocha a text, logo a ikona, tlačidlá, fokus, pohyb.
+ * Zdroj: návrh („Tlačidlá a stavy“), návrhu.
+ * Farby len cez tokeny (tokens.css, theme.css). Prechody tlačidiel a stlačenie (scale 0.97)
+ * dáva tokens.css globálne pre button, a, input, textarea.
+ */
+
+/*
+ * Plocha, text a písmo adminu idú cez premenné Payloadu (theme.css): html má --theme-bg
+ * (= --ground), body --theme-text (= --ink) a --font-body (= --font-ui).
+ * Payload v tmavom režime nastaví ::selection na --color-base-1000 (čierna) → vlastné.
+ */
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+  color: var(--ink-strong);
+}
+
+/* Fokus z klávesnice: 2 px akcent (--accessibility-outline v theme.css) */
+:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset);
+}
+
+/* Ikona (drobčeky, odkaz na prehľad), 18 × 18 px podľa .step-nav__home */
+.kit-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
+  border-radius: var(--r-0);
+}
+
+.kit-icon--initial {
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--surface);
+  background: var(--inverse);
+}
+
+/* Spinner načítavania (13 px, 2 px, horný oblúk plný) — návrh „Ukladá sa…“ */
+@keyframes kit-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* návrhu: spinner až po 1 s */
+@keyframes kit-spin-show {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+ * Interné triedy Payloadu — pri upgrade Payloadu skontrolovať.
+ * (@payloadcms/ui/dist/elements/Button/index.scss; Payload ich má v @layer payload-default,
+ *  nevrstvené pravidlá nižšie vyhrávajú bez !important)
+ * ========================================================================== */
+
+/* Rozmery: 34 px (medium, large) a 28 px (small), návrh */
+.btn:not(.btn--icon-only, .btn--style-none, .btn--style-icon-label):is(
+    .btn--size-medium,
+    .btn--size-large
+  ) {
+  --btn-padding-block-start: 6px;
+  --btn-padding-block-end: 6px;
+  --btn-padding-inline-start: 14px;
+  --btn-padding-inline-end: 14px;
+  --btn-line-height: 20px;
+  font-size: 13.5px;
+  border-radius: var(--style-radius-s);
+}
+
+.btn:not(.btn--icon-only, .btn--style-none, .btn--style-icon-label).btn--size-small {
+  --btn-padding-block-start: 4px;
+  --btn-padding-block-end: 4px;
+  --btn-padding-inline-start: 10px;
+  --btn-padding-inline-end: 10px;
+  --btn-line-height: 18px;
+  font-size: 12.5px;
+  border-radius: var(--r-1);
+}
+
+/* Hlavné: akcent, 600, jemný tieň */
+.btn--style-primary {
+  --bg-color: var(--accent);
+  --hover-bg: var(--accent-hover);
+  --color: var(--on-accent);
+  --hover-color: var(--on-accent);
+  --btn-font-weight: 600;
+  box-shadow: var(--shadow-btn);
+}
+
+/* Vedľajšie: plocha, linka, 500 */
+.btn--style-secondary {
+  --bg-color: var(--surface);
+  --hover-bg: var(--hover);
+  --color: var(--ink);
+  --hover-color: var(--ink);
+  --btn-border: 1px solid var(--line);
+  --hover-btn-border: 1px solid var(--line-dash);
+  --btn-font-weight: 500;
+}
+
+/* Textové: bez plochy, hover --hover (subtle a tab sú v Payloade textové akcie) */
+.btn--style-subtle,
+.btn--style-tab {
+  --bg-color: transparent;
+  --hover-bg: var(--hover);
+  --color: var(--ink);
+  --hover-color: var(--ink);
+  --btn-border: 1px solid transparent;
+  --hover-btn-border: 1px solid transparent;
+  --btn-font-weight: 500;
+}
+
+/*
+ * Nebezpečné: --danger-solid. Payload má typ buttonStyle="error" bez vlastného CSS;
+ * potvrdenie vymazania je v Payloade „primary“ v dialógoch vymazania dokumentu
+ * (.delete-document), trvalého vymazania (perma-delete-<id>), hromadného vymazania
+ * (…confirm-delete-many-docs, confirm-many-delete) a predvoľby (confirm-delete-preset).
+ * Zoznam slugov, nie „obsahuje delete“ — slug môže obsahovať aj názov kolekcie.
+ * návrh „Potvrdenie vymazania“.
+ */
+.btn--style-error,
+.delete-document #confirm-action,
+.payload__modal-item:is(
+    [class*='--slug-perma-delete-'],
+    [class*='confirm-delete-many-docs'],
+    [class*='--slug-confirm-many-delete'],
+    [class*='confirm-delete-preset']
+  )
+  #confirm-action {
+  --bg-color: var(--danger-solid);
+  --hover-bg: color-mix(in oklab, var(--danger-solid) 88%, var(--ink-strong));
+  --color: var(--on-accent);
+  --hover-color: var(--on-accent);
+  --btn-border: 1px solid transparent;
+  --hover-btn-border: 1px solid transparent;
+  --btn-font-weight: 600;
+}
+
+/* Neaktívne: --pane, --muted-2, bez tieňa (všetky štýly s plochou) */
+.btn:is(.btn--style-primary, .btn--style-secondary, .btn--style-error).btn--disabled,
+.btn:is(.btn--style-primary, .btn--style-secondary, .btn--style-error):disabled {
+  --bg-color: var(--pane);
+  --hover-bg: var(--pane);
+  --color: var(--muted-2);
+  --hover-color: var(--muted-2);
+  --btn-border: 1px solid transparent;
+  --hover-btn-border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.btn--style-subtle.btn--disabled {
+  --color: var(--faint);
+  --hover-color: var(--faint);
+  --hover-bg: transparent;
+}
+
+/* Záložka: Payload značí aktívnu záložku ako btn--disabled → vybraná, nie neaktívna */
+.btn--style-tab.btn--disabled {
+  --bg-color: var(--selected);
+  --hover-bg: var(--selected);
+  --btn-font-weight: 600;
+}
+
+/* Načítavanie: aria-busy (komponenty kitu), opacity 0.85, spinner pred textom */
+.btn[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.btn[aria-busy='true'] .btn__content::before {
+  content: '';
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-inline-end: 8px;
+  box-sizing: border-box;
+  border-radius: var(--r-round);
+  border: 2px solid color-mix(in oklab, currentColor 45%, transparent);
+  border-top-color: currentColor;
+  opacity: 0;
+  animation:
+    kit-spin 0.8s linear infinite,
+    kit-spin-show 150ms ease 1s forwards;
+}
+
+/* Obmedziť pohyb: ostáva len prelínanie (spinner sa neotáča, len sa ukáže) */
+@media (prefers-reduced-motion: reduce) {
+  .btn[aria-busy='true'] .btn__content::before {
+    animation: kit-spin-show 150ms ease 1s forwards;
+  }
+}

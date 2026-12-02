@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # payload.config sa načíta pri typechecku/testoch; DB ani R2 CI nepotrebuje
+      PAYLOAD_SECRET: ci-not-secret
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Format
+        run: pnpm format:check
+      - name: Unit testy
+        run: pnpm test
+
+  # E2E proti `next dev` nad čistou DB. Chromium desktop 1440 + mobil 390; Firefox a WebKit
+  # sa púšťajú lokálne (celá sada v 3 enginoch trvá v CI neúmerne dlho). Médiá lokálne (bez R2_*).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gym_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      PAYLOAD_SECRET: ci-not-secret
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/gym_ci
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      TZ: Europe/Bratislava
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrácie a seed
+        run: pnpm migrate && pnpm seed
+      - name: Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Dev server a zahriatie route
+        run: |
+          pnpm dev > dev-server.log 2>&1 &
+          npx --yes wait-on@8.0.3 --timeout 180000 http://localhost:3000/robots.txt
+          node scripts/e2e-warmup.mjs http://localhost:3000
+      - name: E2E
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:3000
+        run: pnpm test:e2e --project=desktop --project=mobile
+      - name: Log dev servera
+        if: failure()
+        run: tail -n 200 dev-server.log
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

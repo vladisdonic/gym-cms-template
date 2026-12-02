@@ -1,0 +1,196 @@
+/* UI primitíva (gg.css). */
+
+/* Nadpisy Kanit 800 — varianta návrhu data-font="kanit" (gg.css), bez zoom.
+   Veľkosť dáva trieda z type.css (.fs-*, .hero-title, .chap-title…). */
+.d {
+  font-family: var(--f-display);
+  font-optical-sizing: auto;
+  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+/* Mono popisky. Mint pravidlo (3.2): .m na p/span/div je mint; :wheredrží špecificitu
+   na (0,1,0), aby ho prebili varianty nižšie. Odkazy (.lnk, <a>) a tlačidlá farbu dedia. */
+.m {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.m:where(p, span, div):not(:where(.lnk)) {
+  color: var(--mint);
+}
+.m.m--paper {
+  color: var(--paper-ink); /* papier: print, plagát, fotky v hero, vstupenka */
+}
+.m.m--mute {
+  color: var(--mute); /* pätička */
+}
+.m.m--red {
+  color: var(--accent); /* eyebrow „01 — …“ */
+}
+
+.red {
+  color: var(--accent);
+}
+
+/* Thajské slová — Kanit má thai glyfy; dekor je vždy aria-hidden. */
+.thai {
+  font-family: var(--f-thai);
+  color: var(--accent);
+  font-size: var(--fs-thai);
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.thai-n {
+  font-family: var(--f-thai);
+  color: var(--line-strong); /* dekor pri čísle kapitoly — červené je len číslo */
+  font-size: var(--fs-thai-n);
+  line-height: 1;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+/* Tlačidlá */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 1px solid var(--accent);
+  color: var(--bone);
+  background: transparent;
+  text-decoration: none;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.16s ease;
+}
+.btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+/* Šípka tlačidla sa pri hoveri posunie v smere, ktorým ukazuje. */
+.btn .arr {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-out-gg);
+}
+.btn:hover .arr {
+  transform: translateX(4px);
+}
+.btn:hover .arr--down {
+  transform: translateY(3px);
+}
+.btn-solid {
+  background: var(--accent-solid);
+  color: #fff;
+}
+.btn-solid:hover {
+  background: var(--accent-hover);
+}
+
+.lnk {
+  color: var(--bone);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 3px;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.lnk:hover {
+  color: #fff;
+  border-bottom-color: var(--accent);
+}
+
+/* Poradové čísla v zoznamoch (kroky, checklisty) sú tlmené — červená ostáva pre CTA a čísla sekcií. */
+.ord {
+  color: var(--mute);
+}
+
+/* Prepínače (kvíz, filtre rozvrhu) — aria-pressed + .is-on */
+.opt {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid rgba(236, 231, 221, 0.28);
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s ease;
+}
+.opt:hover {
+  border-color: var(--bone);
+}
+.opt:active {
+  transform: scale(0.97);
+}
+.opt.is-on {
+  background: var(--bone);
+  color: var(--ink);
+  border-color: var(--bone);
+}
+
+.tag {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(236, 231, 221, 0.28);
+  padding: 4px 8px;
+  color: var(--bone);
+}
+.tag.hot {
+  border-color: var(--accent);
+}
+/* Štítok bez rámika (<Tag plain>) — viac ich vedľa seba oddeľuje bodka. */
+.tag--plain {
+  border: 0;
+  padding: 4px 0;
+  color: var(--mint);
+}
+.tag--plain + .tag--plain::before {
+  content: '·';
+  margin-right: 8px;
+}
+
+/* Viditeľný focus pre klávesnicu (návrh ho nemal — a11y). */
+.btn:focus-visible,
+.opt:focus-visible,
+.lnk:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+}

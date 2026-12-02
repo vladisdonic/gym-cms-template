@@ -1,0 +1,558 @@
+/*
+ * Prehľad, návrh .
+ * Triedy z dashboard/Dashboard.tsx a dashboard/Card.tsx (karty, riadky a štítky používajú aj
+ * projektové widgety). Farby len cez tokeny z tokens.css.
+ */
+
+.kit-dash {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  /* návrh: max-width 1040 px obsahu + odsadenie 48 px (content-box) */
+  max-width: 1136px;
+  margin: 0 auto;
+  /* Hlavička Payloadu (56 px) nad prehľadom nahrádza horné odsadenie 56 px z návrhu */
+  padding: 0 48px 64px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Hlavička: dátum, pozdrav, veľké hľadanie */
+.kit-dash__head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.kit-dash__hello {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kit-dash__date {
+  color: var(--muted-2);
+  font-size: 13.5px;
+}
+
+.kit-dash__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.kit-dash__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 14px 6px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-search);
+  color: var(--muted-2);
+  font: inherit;
+  font-size: 15.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-dash__search .kit-i {
+  width: 18px;
+  height: 18px;
+}
+
+.kit-dash__search-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kit-dash__kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  background: var(--ground);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+/* Stav webu: „● Web je online · posledné publikovanie pred 2 h“ */
+.kit-dash__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.kit-dash__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-round);
+  background: var(--ok-fg-2);
+}
+
+.kit-dash__status-online {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Nadpis sekcie s odkazom vpravo („Všetko upravené →“) */
+.kit-dash__h2-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kit-dash__more {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kit-dash__more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-dash__more:hover {
+    color: var(--ink);
+  }
+}
+
+/* Sekcie */
+.kit-dash__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kit-dash__h2,
+.kit-card__title {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.kit-dash__empty {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+/* Rýchle akcie („Vytvoriť“) */
+.kit-dash__quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 10px;
+}
+
+.kit-dash__qa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.kit-dash__qa-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--r-2);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.kit-dash__qa-icon .kit-i {
+  width: 17px;
+  height: 17px;
+}
+
+.kit-dash__qa-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.kit-dash__qa-label {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.kit-dash__qa-desc {
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+/* Dva stĺpce: pokračovať v práci + bočný stĺpec (čaká na teba, widgety) */
+.kit-dash__cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.kit-dash__main {
+  flex: 999 1 460px;
+}
+
+.kit-dash__aside {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+/* Pokračovať v práci */
+.kit-recent {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-recent__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: var(--r-3);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* Náhľad: kolekcie nemajú spoločné pole obrázka → plocha so šrafovaním a ikonou typu */
+.kit-recent__thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-3);
+  background-color: var(--sunken);
+  background-image: repeating-linear-gradient(135deg, var(--surface-2) 0 2px, transparent 2px 9px);
+  box-shadow: var(--shadow-ring);
+  color: var(--faint);
+}
+
+.kit-recent__thumb .kit-i {
+  width: 22px;
+  height: 22px;
+}
+
+.kit-recent__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.kit-recent__title {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-recent__meta {
+  color: var(--muted-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.kit-recent__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+}
+
+.kit-recent__status::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-round);
+  background: var(--dot-ok);
+}
+
+.kit-recent__status--draft::before {
+  background: var(--dot-warn);
+}
+
+/* Karta (nadpis nad orámovaným telom) — Čaká na teba aj projektové widgety */
+.kit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kit-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kit-card__aside {
+  color: var(--muted-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kit-card__body {
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+}
+
+.kit-card__empty {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+/* Čaká na teba */
+.kit-todo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-todo li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.kit-todo__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.kit-todo__count {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-2);
+  background: var(--ground);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-todo__count--warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.kit-todo__count--info {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.kit-todo__count--accent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.kit-todo__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.kit-todo__label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.kit-todo__desc {
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+.kit-todo__chev {
+  width: 14px;
+  height: 14px;
+  color: var(--muted-2);
+}
+
+/* Riadky widgetov (zoznam s časom vľavo, napr. rozvrh) */
+.kit-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.kit-row + .kit-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.kit-row__time {
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dlhší názov (napr. „Sparing a zápas“) sa zalomí na 2 riadky, až potom sa skráti */
+.kit-row__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.kit-row__meta {
+  display: block;
+  color: var(--muted-2);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.kit-row--current {
+  background: var(--accent-soft);
+}
+
+.kit-row--current .kit-row__time {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.kit-row--past .kit-row__time,
+.kit-row--past .kit-row__title {
+  color: var(--muted-2);
+}
+
+/* Hover len pri myši */
+@media (hover: hover) and (pointer: fine) {
+  .kit-dash__search:hover,
+  .kit-dash__qa:hover {
+    border-color: var(--line-dash);
+  }
+
+  .kit-dash__qa:hover,
+  .kit-todo__row:hover {
+    background-color: var(--hover);
+  }
+
+  .kit-recent__card:hover .kit-recent__title {
+    color: var(--ink-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--line-dash);
+    text-underline-offset: 3px;
+  }
+}
+
+.kit-dash__search:focus-visible,
+.kit-dash__qa:focus-visible,
+.kit-recent__card:focus-visible,
+.kit-todo__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kit-todo__row:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 768px) {
+  .kit-dash {
+    gap: 32px;
+    padding: 12px 18px 48px;
+  }
+
+  .kit-dash__title {
+    font-size: 28px;
+  }
+
+  /* návrh: minmax(190px) → na mobile jeden stĺpec */
+  .kit-dash__quick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+ * Interné triedy Payloadu — pri upgrade Payloadu skontrolovať.
+ * (@payloadcms/next/dist/templates/Default)
+ * ========================================================================== */
+
+/*
+ * Hlavná plocha prehľadu ako karta vedľa bočného panela (main.cms-main v návrhu:
+ * okraj 8 px, radius 14, --surface, --shadow-panel). Ostatné pohľady (zoznam, editor) si rám
+ * pridajú vo svojej fáze.
+ */
+.template-default__wrap:has(> .kit-dash) {
+  /* Payload dáva width: 100 % → s okrajom by karta pretiekla stopu mriežky */
+  width: auto;
+  min-height: calc(100vh - 16px);
+  margin: 8px 8px 8px 0;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.template-default:not(.template-default--nav-open) > .template-default__wrap:has(> .kit-dash) {
+  margin-left: 8px;
+}
+
+@media (max-width: 768px) {
+  .template-default > .template-default__wrap:has(> .kit-dash) {
+    /* Payload dáva na mobile min-width: 100 % → s okrajom by karta pretiekla */
+    min-width: 0;
+    min-height: calc(100dvh - 16px);
+    margin: 8px;
+  }
+}

@@ -1,0 +1,1274 @@
+/*
+ * Editor dokumentu (A3) — návrh , návrh , návrh .
+ * Triedy kit-* sú z src/edit/; interné triedy Payloadu sú v označených blokoch nižšie.
+ * Farby len cez tokeny (tokens.css); štítok stavu je .kit-status-pill z list.css.
+ */
+
+:root {
+  /* Panel vlastností vpravo */
+  --kit-edit-sidebar: 300px;
+  /* Stĺpec dokumentu: text 700 px (Main), bloky 760 px (Blok) */
+  --kit-doc-col: 700px;
+  --kit-doc-col-blocks: 760px;
+}
+
+/* ==========================================================================
+   Prvky kitu
+   ========================================================================== */
+
+/* Prepínač režimu písania / náhľadu v lište dokumentu */
+.kit-writing {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13.5px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kit-writing .kit-i {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-writing:hover {
+    background: var(--hover);
+  }
+}
+
+.kit-writing[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.kit-writing:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kit-writing__kbd {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-0);
+  background: var(--ground);
+  color: var(--muted);
+  font: 400 11px/16px var(--font-ui);
+}
+
+/* Na mobile len ikona (text ostáva pre čítačky), skratka bez klávesnice nedáva zmysel */
+@media (max-width: 768px) {
+  .kit-writing {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .kit-writing__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kit-writing__kbd {
+    display: none;
+  }
+}
+
+/*
+ * Prepínač pri otvorenom náhľade:
+ * segmenty 28 px na --pane, vybraný na --surface s ikonou. Na mobile len ikony.
+ */
+.kit-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-3);
+  background: var(--pane);
+}
+
+.kit-modes__option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  font: 500 13px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.kit-modes__option[aria-checked='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-seg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-modes__option[aria-checked='false']:hover {
+    color: var(--ink);
+  }
+}
+
+.kit-modes__option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kit-modes__icon {
+  display: none;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kit-modes__option[aria-checked='true'] .kit-modes__icon {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .kit-modes__option {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .kit-modes__icon {
+    display: block;
+  }
+
+  .kit-modes__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Stav v lište dokumentu a v paneli */
+.kit-doc-status,
+.kit-doc-panel .kit-status-pill {
+  gap: 6px;
+}
+
+.kit-doc-status .kit-status-pill__dot,
+.kit-doc-panel .kit-status-pill__dot {
+  width: 6px;
+  height: 6px;
+}
+
+/* Panel dokumentu: riadky „popis / hodnota“ na začiatku panela vlastností */
+.kit-doc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.kit-doc-panel > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  min-height: 36px;
+}
+
+.kit-doc-panel__status:not(:has(.kit-status-pill)) {
+  display: none;
+}
+
+.kit-doc-panel dt {
+  color: var(--muted-2);
+}
+
+.kit-doc-panel dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-doc-panel .kit-status-pill {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12.5px;
+}
+
+/* Titulok dokumentu: nadpis 46/600 v --font-title, pod ním adresa a čas úpravy */
+.kit-doc-title {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.kit-doc-title__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kit-doc-title__wrap {
+  position: relative;
+}
+
+.kit-doc-title__input {
+  display: block;
+  width: 100%;
+  min-height: 1lh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-strong);
+  font: 600 46px/1.08 var(--font-title);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  resize: none;
+}
+
+.kit-doc-title__input:focus,
+.kit-doc-title__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.kit-doc-title__input::placeholder {
+  color: var(--faint-2);
+  opacity: 1;
+}
+
+.kit-doc-title.read-only .kit-doc-title__input {
+  color: var(--muted);
+}
+
+/* Chyba (povinný titulok): text titulku ostane, podčiarknutie farbou chyby */
+.kit-doc-title.error .kit-doc-title__input {
+  text-decoration: underline wavy var(--danger) 1.5px;
+  text-underline-offset: 8px;
+}
+
+.kit-doc-title__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 12px;
+  color: var(--muted-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.kit-doc-title__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kit-doc-title__meta svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Na mobile ostáva 46 px ako v návrhu.
+   Pri otvorenom živom náhľade je stĺpec úzky → menší titulok */
+.collection-edit:has(.kit-writing[data-writing='false']) .kit-doc-title__input {
+  font-size: 32px;
+  line-height: 1.12;
+}
+
+/* --------------------------------------------------------------------------
+   Bloky ako dokument: riadok = náhľad bloku, formulár po kliknutí.
+   Štítok bloku stojí na hornom okraji karty; otvorený blok má akcentový rámik.
+   -------------------------------------------------------------------------- */
+
+.kit-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.kit-block__head {
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-1);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kit-block__no {
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-block__preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 24px;
+  align-items: center;
+}
+
+.kit-block__body {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kit-block__kicker {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.kit-block__title {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink-strong);
+  font: 600 26px/1.12 var(--font-title);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.kit-block__text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.kit-block__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.kit-block__button {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.kit-block__button:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.kit-block__media {
+  display: block;
+  flex: 0 1 220px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  background: var(--placeholder-stripes), var(--seg);
+}
+
+.kit-block__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kit-block__empty {
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   Interné triedy Payloadu (edit view) — pri upgrade Payloadu skontrolovať.
+   ========================================================================== */
+
+/* Hlavná plocha ako karta vedľa bočného panela */
+.template-default__wrap:has(> :is(.collection-edit, .global-edit)) {
+  width: auto;
+  min-width: 0;
+  min-height: calc(100vh - 16px);
+  margin: 8px 8px 8px 0;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.template-default:not(.template-default--nav-open)
+  > .template-default__wrap:has(> :is(.collection-edit, .global-edit)) {
+  margin-left: 8px;
+}
+
+@media (max-width: 760px) {
+  .template-default__wrap:has(> :is(.collection-edit, .global-edit)) {
+    margin: 0 8px 8px;
+  }
+}
+
+/* Hlavička: názov Payloadu 22/600; v dokumente je názov titulok v stĺpci → len pre čítačky */
+.doc-header__title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.template-default__wrap:has(.kit-doc-title) .doc-header__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Záložky Upraviť / Verzie / API nahrádza v dokumente ikona „História verzií“ v lište */
+.template-default__wrap:has(.kit-doc-title) :is(.doc-header__after-header, .doc-tabs) {
+  display: none;
+}
+
+.template-default__wrap:has(.kit-doc-title) .doc-header {
+  padding: 0;
+}
+
+/*
+ * Lišta dokumentu: stav ako štítok a stav ukladania vľavo,
+ * ikonové tlačidlá 34 × 34, „Živý náhľad“ obrysové a hlavné tlačidlo 34 px vpravo.
+ */
+.doc-controls {
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+/* Pozadie prilepenej lišty (Payload: --theme-bg = --ground) → plocha karty */
+.doc-controls::before {
+  background: var(--surface);
+}
+
+.doc-controls__divider {
+  display: none;
+}
+
+.doc-controls__meta {
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-controls__label {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.doc-controls__value {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.doc-controls .status__label {
+  color: var(--muted-2);
+}
+
+.doc-controls .autosave {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.doc-controls__controls {
+  align-items: center;
+  gap: 4px;
+}
+
+.doc-controls__controls .btn--size-medium {
+  height: 34px;
+  margin: 0 0 0 4px;
+  padding: 0 14px;
+  border-radius: var(--r-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.doc-controls__controls .btn--style-primary:not(.btn--disabled) {
+  box-shadow: var(--shadow-btn);
+}
+
+.kit-doc-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kit-doc-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.doc-controls__controls :is(.live-preview-toggler, .preview-btn, .kit-doc-icon),
+.doc-controls__popup .popup-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--text-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doc-controls__controls :is(.live-preview-toggler, .preview-btn, .kit-doc-icon):hover,
+  .doc-controls__popup .popup-button:hover {
+    background: var(--hover);
+  }
+}
+
+/* Panel kitu ukazuje dátumy → v lište ostáva len stav a tlačidlá */
+.collection-edit:has(.kit-doc-panel) .doc-controls__value-wrap {
+  display: none;
+}
+
+/* Vlastný prepínač kitu nahrádza ikonu živého náhľadu Payloadu */
+/* Pri otvorenom náhľade má „Otvoriť v novej karte“ rám kitu */
+.doc-controls__controls:has(.kit-modes) .preview-btn {
+  display: none;
+}
+
+.doc-controls__controls:has(:is(.kit-writing, .kit-modes)) .live-preview-toggler {
+  display: none;
+}
+
+/* Panel vlastností vpravo na --surface-2 */
+.document-fields {
+  --doc-sidebar-width: var(--kit-edit-sidebar);
+  --sidebar-gutter-h-left: 18px;
+  --sidebar-gutter-h-right: 18px;
+}
+
+.document-fields--has-sidebar {
+  --main-border: none;
+}
+
+.document-fields--has-sidebar:not(.document-fields--force-sidebar-wrap) {
+  --main-width: calc(100% - var(--doc-sidebar-width));
+}
+
+.document-fields__sidebar-wrap {
+  --sidebar-wrap-width: var(--doc-sidebar-width);
+  border-left: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+
+.document-fields__sidebar-fields {
+  gap: 16px;
+  padding-top: 16px;
+}
+
+/* Polia v bočnom paneli pod sebou (vzhľad skupiny a polí je v fields.css) */
+.document-fields__sidebar .row__fields {
+  flex-direction: column;
+}
+
+/* Šírka bez pretečenia: Payload dáva poliam v riadku okraj 5 px (aj slug s prefixom kitu) */
+.document-fields__sidebar .row__fields > .field-type,
+.document-fields__sidebar .row__fields > .kit-prefix > .field-type {
+  width: auto;
+  flex-basis: auto;
+}
+
+/* Záložky (tabs bez mena) majú obsah rovnako široký ako polia mimo nich */
+.document-fields__fields > .tabs-field {
+  margin-right: 0;
+}
+
+.document-fields__fields > .tabs-field > .tabs-field__content-wrap {
+  padding-right: 0;
+}
+
+@media (max-width: 1024px) {
+  .document-fields__sidebar-wrap {
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
+  }
+
+  .document-fields__sidebar-fields {
+    padding-bottom: 18px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dokument (kolekcie v edit.writing): stĺpec 700 px s odsadením 40 56 64,
+   pri poli blocks 760 px. Zapína ho prepínač kitu (data-writing).
+   -------------------------------------------------------------------------- */
+
+.collection-edit:has(.kit-writing[data-writing='true']) .document-fields__edit {
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.collection-edit:has(.kit-writing[data-writing='true']) .document-fields__fields {
+  width: 100%;
+  max-width: var(--kit-doc-col);
+  margin-inline: auto;
+}
+
+.collection-edit:has(.kit-writing[data-writing='true'])
+  .document-fields__fields:has(> .kit-doc-blocks) {
+  max-width: var(--kit-doc-col-blocks);
+}
+
+.collection-edit:has(.kit-writing[data-writing='true'])
+  .document-fields__fields
+  > :is(.tabs-field, .group-field) {
+  margin-right: 0;
+}
+
+/*
+ * Labely stĺpca len pre čítačky (pole má stále svoj <label>). Len vlastný label poľa —
+ * polia v blokoch Lexicalu (Galéria, Výsledky) majú labely ďalej.
+ */
+.collection-edit:has(.kit-writing[data-writing='true']) .kit-writing__lead > .field-label,
+.collection-edit:has(.kit-writing[data-writing='true'])
+  .kit-writing__content
+  > .rich-text-lexical__label-row {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.collection-edit:has(.kit-writing[data-writing='true'])
+  .kit-writing__lead
+  > .field-type__wrap
+  > .field-description {
+  display: none;
+}
+
+/* Úvodný odstavec pod titulkom: 19/1,6 */
+.collection-edit:has(.kit-writing[data-writing='true']) .kit-writing__lead textarea {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+  font-size: 19px;
+  line-height: 1.6;
+  resize: none;
+}
+
+.collection-edit:has(.kit-writing[data-writing='true']) .kit-writing__lead textarea:focus {
+  box-shadow: none;
+}
+
+.collection-edit:has(.kit-writing[data-writing='true']) .kit-writing__lead textarea::placeholder {
+  color: var(--faint);
+}
+
+/* Text ako dokument: zarovnaný s titulkom, úchyt a „+“ bloku idú do ľavého okraja stĺpca */
+@media (min-width: 1025px) {
+  .collection-edit:has(.kit-writing[data-writing='true'])
+    .kit-writing__content.rich-text-lexical--show-gutter
+    .editor-container {
+    margin-left: calc(-1 * var(--kit-lexical-gutter, 3rem));
+  }
+}
+
+@media (max-width: 760px) {
+  .collection-edit:has(.kit-writing[data-writing='true']) .document-fields__edit {
+    padding-top: 24px;
+    padding-bottom: 80px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Lexical: štýly obsahu, plávajúca lišta formátovania (.cms-fmt),
+   `/` menu bez animácie a úchyty blokov v ľavom okraji.
+   -------------------------------------------------------------------------- */
+
+.rich-text-lexical .editor {
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+}
+
+.rich-text-lexical .LexicalEditorTheme__paragraph {
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.rich-text-lexical .LexicalEditorTheme__h2 {
+  margin: 22px 0 12px;
+  color: var(--ink-strong);
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.rich-text-lexical .LexicalEditorTheme__h3 {
+  margin: 18px 0 10px;
+  color: var(--ink-strong);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rich-text-lexical :is(.LexicalEditorTheme__ul, .LexicalEditorTheme__ol) {
+  margin: 0 0 12px;
+  padding-left: 26px;
+}
+
+.rich-text-lexical .LexicalEditorTheme__listItem {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.rich-text-lexical .LexicalEditorTheme__listItem::marker {
+  color: var(--muted-2);
+}
+
+.rich-text-lexical .LexicalEditorTheme__quote {
+  margin: 16px 0;
+  padding: 2px 0 2px 16px;
+  border-inline-start: 3px solid var(--line);
+  color: var(--text-2);
+}
+
+.rich-text-lexical .LexicalEditorTheme__link {
+  color: var(--link);
+  border-bottom: 1px solid currentColor;
+}
+
+.rich-text-lexical .LexicalEditorTheme__placeholder {
+  color: var(--faint);
+}
+
+/* Plávajúca lišta formátovania na --inverse */
+.inline-toolbar-popup {
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-3);
+  background: var(--inverse);
+  box-shadow: var(--shadow-fmt);
+  color: var(--on-inverse);
+  /* .cms-fmt: len opacity, 125 ms; polohu nastavuje Lexical bez animácie */
+  transition: opacity 125ms var(--ease-out);
+}
+
+html[data-theme] .inline-toolbar-popup {
+  box-shadow: var(--shadow-fmt);
+}
+
+.inline-toolbar-popup .caret {
+  display: none;
+}
+
+.inline-toolbar-popup__group {
+  gap: 2px;
+}
+
+.inline-toolbar-popup__group .divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--inverse-line);
+}
+
+.inline-toolbar-popup :is(.toolbar-popup__button, .toolbar-popup__dropdown) {
+  height: 32px;
+  border-radius: var(--r-1);
+  color: var(--on-inverse);
+}
+
+.inline-toolbar-popup .toolbar-popup__button {
+  width: 32px;
+}
+
+.inline-toolbar-popup :is(.toolbar-popup__button, .toolbar-popup__dropdown) .icon {
+  color: var(--on-inverse);
+}
+
+.inline-toolbar-popup .toolbar-popup__dropdown {
+  padding: 0 8px;
+  font: 500 13px/1 var(--font-ui);
+}
+
+.inline-toolbar-popup .toolbar-popup__dropdown-label {
+  color: var(--on-inverse);
+}
+
+.inline-toolbar-popup .toolbar-popup__dropdown-caret::after {
+  border-color: var(--on-inverse);
+}
+
+.inline-toolbar-popup .toolbar-popup__button.active,
+.inline-toolbar-popup .toolbar-popup__dropdown .active {
+  background: var(--inverse-selected);
+  color: var(--on-inverse);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inline-toolbar-popup .toolbar-popup__button:hover:not(.disabled),
+  .inline-toolbar-popup .toolbar-popup__dropdown:hover:not([disabled]) {
+    background: var(--inverse-selected);
+  }
+}
+
+/* Rozbaľovacie menu typu odseku (z lišty) ako svetlý panel */
+.toolbar-popup__dropdown-items {
+  padding: 4px;
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+html[data-theme] .toolbar-popup__dropdown-items {
+  box-shadow: var(--shadow-pop);
+}
+
+.toolbar-popup__dropdown-items .toolbar-popup__dropdown-item {
+  height: 32px;
+  border-radius: var(--r-1);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.toolbar-popup__dropdown-items .toolbar-popup__dropdown-item .icon {
+  color: var(--text-2);
+}
+
+.toolbar-popup__dropdown-items .toolbar-popup__dropdown-item.active {
+  background: var(--selected);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toolbar-popup__dropdown-items .toolbar-popup__dropdown-item:hover:not([disabled]) {
+    background: var(--selected);
+  }
+}
+
+/* `/` menu: 340 px, skupiny, ikona v rámčeku 32 px */
+.slash-menu-popup {
+  width: 340px;
+  max-width: calc(100vw - 48px);
+  max-height: min(420px, 60vh);
+  padding: 6px;
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-3);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+html[data-theme] .slash-menu-popup {
+  box-shadow: var(--shadow-pop);
+}
+
+.slash-menu-popup__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 0;
+}
+
+.slash-menu-popup__group-title {
+  padding: 10px 10px 4px;
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.slash-menu-popup__group:first-child .slash-menu-popup__group-title {
+  padding-top: 8px;
+}
+
+.slash-menu-popup__item {
+  gap: 12px;
+  height: auto;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: var(--r-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.slash-menu-popup__item .icon,
+.slash-menu-popup__item > img {
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 7px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.slash-menu-popup__item-text {
+  margin-left: 0;
+}
+
+.slash-menu-popup__item--selected {
+  background: var(--selected);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slash-menu-popup__item:not(.slash-menu-popup__item--selected):hover {
+    background: var(--hover);
+  }
+}
+
+/* Úchyty blokov v ľavom okraji: „+“ 24 px a úchyt na ťahanie na --sunken-2 */
+.add-block-menu,
+.draggable-block-menu {
+  border-radius: var(--r-1);
+}
+
+.draggable-block-menu {
+  background: var(--sunken-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .add-block-menu:hover,
+  .draggable-block-menu:hover {
+    background: var(--hover);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Pole blocks ako dokument (.kit-doc-blocks z documentBlocks)
+   -------------------------------------------------------------------------- */
+
+.kit-doc-blocks .blocks-field__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 14px;
+}
+
+.kit-doc-blocks .blocks-field__row {
+  position: relative;
+  border: 0;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.kit-doc-blocks .blocks-field__row > .collapsible__toggle-wrap {
+  position: relative;
+  align-items: flex-start;
+  min-height: 48px;
+  padding: 28px 16px 24px 24px;
+  border-radius: var(--r-4);
+  background: transparent;
+}
+
+.kit-doc-blocks .blocks-field__row .collapsible__header-wrap {
+  min-width: 0;
+  padding: 0;
+}
+
+/* Úchyt na ťahanie a akcie ostávajú v rohu karty */
+.kit-doc-blocks .blocks-field__row .collapsible__drag {
+  position: absolute;
+  top: 6px;
+  right: 74px;
+  opacity: 0.6;
+}
+
+.kit-doc-blocks .blocks-field__row .collapsible__actions-wrap {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+}
+
+/* Otvorený blok: akcentový rámik, štítok v akcente, náhľad sa zbalí na štítok */
+.kit-doc-blocks .blocks-field__row:not(.collapsible--collapsed) {
+  background: var(--surface-3);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.kit-doc-blocks .blocks-field__row:not(.collapsible--collapsed) > .collapsible__toggle-wrap {
+  min-height: 40px;
+  padding-block: 16px 0;
+}
+
+.kit-doc-blocks .blocks-field__row:not(.collapsible--collapsed) .kit-block__preview {
+  display: none;
+}
+
+.kit-doc-blocks .blocks-field__row:not(.collapsible--collapsed) .kit-block__head {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+  font-size: 12.5px;
+}
+
+.kit-doc-blocks .blocks-field__row:not(.collapsible--collapsed) .kit-block__no {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.kit-doc-blocks .blocks-field__row .collapsible__content {
+  padding: 8px 24px 24px;
+  border-top: 0;
+}
+
+.kit-doc-blocks .blocks-field__row--has-errors {
+  box-shadow: 0 0 0 2px var(--danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-doc-blocks .blocks-field__row.collapsible--collapsed:hover {
+    box-shadow: 0 0 0 1px var(--faint-2);
+  }
+}
+
+.kit-doc-blocks .blocks-field__row .collapsible__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-4);
+}
+
+/* „Pridať blok“ ako vloženie medzi bloky: akcentová čiara a tlačidlo v strede */
+.kit-doc-blocks .blocks-field__drawer-toggler {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.kit-doc-blocks .blocks-field__drawer-toggler::before,
+.kit-doc-blocks .blocks-field__drawer-toggler::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--insert-line);
+}
+
+.kit-doc-blocks .blocks-field__drawer-toggler .btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--insert-border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.kit-doc-blocks .blocks-field__drawer-toggler .btn__icon {
+  border: 0;
+  background: transparent;
+  color: currentColor;
+}
+
+.kit-doc-blocks .blocks-field__drawer-toggler:focus-visible {
+  outline: none;
+}
+
+.kit-doc-blocks .blocks-field__drawer-toggler:focus-visible .btn__content {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .kit-doc-blocks .blocks-field__row > .collapsible__toggle-wrap {
+    padding: 26px 12px 18px 16px;
+  }
+
+  .kit-doc-blocks .blocks-field__row .collapsible__content {
+    padding: 8px 14px 16px;
+  }
+
+  .kit-block__title {
+    font-size: 22px;
+  }
+
+  .kit-block__media {
+    flex-basis: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* záznam: titulná fotka — začiatok
+   Titulná fotka nad titulkom (balík 4, R5; návrh : 196 px, polomer 12, tlačidlá vpravo
+   dole). Fotka má výrez z poľa (object-position) ako na webe. Tlačidlá majú tmavý podklad,
+   aby boli čitateľné aj na svetlej fotke (handoff kreslí len prázdnu plochu). */
+.kit-doc-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.kit-doc-cover__frame {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  height: 196px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  background-color: var(--inverse);
+  background-image: var(--placeholder-stripes);
+}
+
+.kit-doc-cover__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kit-doc-cover__empty {
+  position: relative;
+  color: var(--on-inverse-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kit-doc-cover__actions {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.kit-doc-cover__button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--inverse) 55%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--on-inverse);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kit-doc-cover[data-empty] .kit-doc-cover__button {
+  background: color-mix(in srgb, var(--on-inverse) 14%, transparent);
+}
+
+@media (hover: hover) {
+  .kit-doc-cover__button:hover {
+    background: color-mix(in srgb, var(--inverse) 75%, transparent);
+  }
+}
+
+.kit-doc-cover__button:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .kit-doc-cover__frame {
+    height: 160px;
+  }
+}
+/* záznam: titulná fotka — koniec */

@@ -1,0 +1,314 @@
+/* Prvý tréning — /prvy-trening (gg.css „Prvý tréning: rezervácia“, r. 410–486).
+   Len použité triedy; formulárové štýly návrhu (.fields, .field-in, .chk, .book-err,
+   .book-steps, .bs, .btn-msg) sa neprenášajú. Importuje ho len stránka, po subpage.css. */
+
+/* ---------- Sekcia a rozloženie ---------- */
+.ph.book-sec {
+  padding-bottom: 120px; /* inline v návrhu, platí aj na mobile */
+}
+.book {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+
+/* ---------- Úvod ---------- */
+.book-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: sticky;
+  top: 120px;
+}
+.book-lede {
+  font-size: clamp(20px, 1.7vw, 24px);
+  line-height: 1.45;
+  max-width: 480px;
+}
+.print.book-print {
+  max-width: 420px;
+  margin: 8px 0 0;
+  transform: rotate(-1.4deg);
+}
+.book-print img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.book-alt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 6px;
+}
+
+/* ---------- Karta výberu ---------- */
+.book-card {
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(18, 52, 36, 0.45) 0%, rgba(20, 20, 18, 0) 100%),
+    var(--ink2);
+  display: flex;
+  flex-direction: column;
+}
+.book-sep {
+  border-top: 1px solid var(--line);
+}
+.book-hint {
+  font-size: var(--tx-s);
+  line-height: 1.5;
+  color: var(--mute);
+  border: 1px dashed var(--line);
+  padding: 22px;
+}
+.book-body {
+  padding: 32px 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  animation: book-rise 0.45s var(--ease-out-gg) both;
+}
+@keyframes book-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+.book-q {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Krok 01 — kto ide trénovať */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pick {
+  position: relative;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 22px 20px;
+  min-height: 160px;
+  border: 1px solid rgba(236, 231, 221, 0.22);
+  background: rgba(236, 231, 221, 0.02);
+  color: var(--bone);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.16s ease;
+}
+.pick:hover {
+  border-color: var(--bone);
+}
+.pick:active {
+  transform: scale(0.98);
+}
+.pick.is-on {
+  border-color: var(--accent);
+  background: rgba(237, 36, 58, 0.08);
+}
+/* .pick-n, .pick-t a .sp-time (veľkosť, farba, margin) sú v type.css. */
+
+/* Krok 02 — termíny */
+.slotpicks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.slotpick {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 18px;
+  border: 1px solid rgba(236, 231, 221, 0.22);
+  background: rgba(236, 231, 221, 0.02);
+  color: var(--bone);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s ease;
+}
+.slotpick:hover {
+  border-color: var(--bone);
+}
+.slotpick:active {
+  transform: scale(0.98);
+}
+.slotpick.is-on {
+  background: var(--bone);
+  color: var(--ink);
+  border-color: var(--bone);
+}
+/* Kontrast na papieri: mint „Dnes/Zajtra“ mal 1,54 : 1, červený čas 3,46 : 1. */
+.slotpick.is-on .m {
+  color: var(--paper-ink);
+}
+.slotpick.is-on .sp-time {
+  color: var(--accent-on-paper);
+}
+.sp-name {
+  font-size: var(--tx-s);
+  line-height: 1.35;
+}
+
+/* Krok 03 — hotovo */
+.book-done {
+  padding-bottom: 36px;
+}
+.done-ticket {
+  background: var(--bone);
+  color: var(--ink);
+  padding: 22px 24px 0;
+  transform: rotate(-0.6deg);
+  animation: ticketIn 0.7s var(--ease-out-gg) both;
+}
+@keyframes ticketIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(3deg);
+  }
+}
+.dt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+}
+.dt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 16px 0;
+}
+.dt-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dt-grid > div + div {
+  border-left: 2px solid var(--ink);
+  padding-left: 16px;
+}
+.dt-stub {
+  margin: 0 -24px;
+  border-top: 2px dashed var(--ink);
+  padding: 14px 24px 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* Čo si zobrať — .check ako na /treningy (gg.css; trainings.css sa tu neimportuje). */
+.book-done .check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.book-done .check li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--tx);
+  line-height: 1.45;
+}
+.book-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Hlásenie pre čítačku (aria-live), vizuálne skryté. */
+.book-card .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Poistka pre dlhší text z CMS (miesto, názov tréningu) — pri texte, ktorý sa zmestí, nič nemení. */
+.sp-name,
+.dt-grid .d {
+  overflow-wrap: break-word;
+}
+
+/* Tablet 761–1180 px (hranica ako rozvrh na /treningy): návrh v dvoch stĺpcoch preteká —
+   „Kurz pre začiatočníkov“ v termíne (do ~1020 px) a „Ulica 1“ vo vstupenke (s gutterom .ph
+   do ~1160 px). Karta preto ide pod úvod ako na mobile, mriežky a odsadenia ostávajú desktopové. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .book-intro {
+    position: static;
+  }
+  .print.book-print {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .book-intro {
+    position: static;
+  }
+  .print.book-print {
+    display: none;
+  }
+  .book-card {
+    min-height: 0;
+  }
+  .book-body {
+    padding: 24px 18px;
+  }
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pick {
+    min-height: 0;
+    padding: 18px;
+  }
+  .slotpicks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dt-grid > div + div {
+    padding-left: 10px;
+  }
+  /* Prototyp na 390 px preteká: „ULICA“ mala v Chonburi 136 px a tretí stĺpec ~77 px.
+     Miesto ide na vlastný riadok vstupenky pod dátum a začiatok (odchýlka v kap. 12). */
+  .dt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dt-grid > div:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: 0;
+    padding-left: 0;
+    border-top: 2px solid var(--ink);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+}

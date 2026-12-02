@@ -1,0 +1,292 @@
+/* Homepage dole: plagát + kvíz, kontakt, podpora mesta — gg.css
+   195–199, 211, 222, 371–377.
+   Importujú ho komponenty Poster, PosterQuiz, FindUs a CitySupport (nie page.tsx). */
+
+/* ---------- Plagát + kvíz (.duo) ---------- */
+.duo-sec {
+  padding-bottom: 150px;
+}
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: stretch;
+}
+
+.poster {
+  background: var(--bone);
+  color: var(--ink);
+  padding: 16px;
+  position: relative;
+}
+.poster-in {
+  border: 3px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -9px;
+  padding: 30px 30px 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* Mint pravidlo neplatí na papieri (gg.css`:not(.poster *)`). */
+.poster .m {
+  color: var(--ink);
+}
+.poster-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* `.poster` pred triedou: reset `.gg h2, .gg p { margin: 0 }` (base.css) má vyššiu špecificitu. */
+.poster .poster-title {
+  text-align: center;
+  margin-top: 12px;
+}
+.poster .poster-sub {
+  text-align: center;
+  font-style: italic;
+  font-size: var(--tx);
+  margin: 16px 0 20px;
+}
+.poster img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.poster-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  text-align: center;
+}
+.poster-stats > :nth-child(2) {
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+}
+.poster-stats .m {
+  color: var(--paper-ink);
+  margin-top: 6px;
+}
+/* Zvýraznený údaj („Free“) — nadpis 22,4 px (pôvodne Chonburi) nie je „veľký text“, --accent mal 3,46 : 1. */
+.poster-stats .red {
+  color: var(--accent-on-paper);
+}
+/* Oprava vady návrhu (schválené 2026-11-13): v troch stĺpcoch sa „ULICA“ (159,6 px pri
+   22,4 px) zmestí až pri šírke obsahu plagátu ≥ 503 px (1440 px: 522 px). Užší plagát —
+   desktop 1024 až ~1330 px a mobil — má údaje pod sebou, deliace čiary sú vodorovné.
+   Container query: rozhoduje šírka plagátu, nie viewportu (tablet má plagát na celú šírku). */
+.poster-in {
+  container: poster / inline-size;
+}
+@container poster (max-width: 511px) {
+  .poster-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .poster-stats > * {
+    padding: 12px 0;
+  }
+  .poster-stats > :first-child {
+    padding-top: 0;
+  }
+  .poster-stats > :last-child {
+    padding-bottom: 0;
+  }
+  .poster-stats > :nth-child(2) {
+    border: solid var(--ink);
+    border-width: 2px 0;
+  }
+}
+.stub {
+  margin: 22px -30px 0;
+  border-top: 2px dashed var(--ink);
+  padding: 16px 30px 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.poster a:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Bez forest glow — homepage má v dizajne `ground: black` (3.4). Na plnom --ink2 má --accent
+   len 4,32 : 1, eyebrow preto berie --accent-on-ink2 (WCAG AA). */
+.quiz .m.m--red {
+  color: var(--accent-on-ink2);
+}
+.quiz {
+  background: var(--ink2);
+  padding: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.quiz-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.q {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.result {
+  margin-top: auto; /* výsledok drží spodok karty, karta je vysoká ako plagát */
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.result-in {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: resIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes resIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.result-desc {
+  font-size: var(--tx);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+.result-ctas {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 6px;
+}
+.result-hint {
+  font-size: var(--tx);
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+/* ---------- 07 Kde nás nájdete (.find) ---------- */
+/* Jediný forest glow na homepage (`.glow-r`, schválené 2026-11-15). Na vrchole glow má --accent len
+   3,89 : 1 a na mobile eyebrow siaha do glow (4,40 : 1) — berie preto --accent-on-glow (WCAG AA). */
+.find .m.m--red {
+  color: var(--accent-on-glow);
+}
+.find {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px;
+  align-items: end;
+  padding-top: 130px;
+}
+.find-head {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.find-sub {
+  font-size: var(--tx-m);
+  line-height: 1.5;
+  color: var(--mute);
+}
+.find-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.find-tel {
+  text-decoration: none;
+}
+.find-mail {
+  font-size: var(--tx);
+}
+.find-ctas {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+/* ---------- Podpora mesta (.support) ---------- */
+.support {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+  margin-top: 96px;
+  padding: 36px 0 0;
+  border-top: 1px solid var(--line);
+}
+.support-logo {
+  background: #fff;
+  padding: 22px 24px;
+}
+.support-logo img {
+  width: 100%;
+  height: auto;
+}
+.support-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.support-text {
+  font-size: var(--tx);
+  line-height: 1.55;
+  color: var(--text-soft);
+  max-width: 760px;
+}
+
+/* ---------- Tablet (761–1023 px) — oprava vady návrhu ---------- */
+/* V dvoch stĺpcoch návrh na plagáte preteká: „TOURNAMENT“ do ~880 px, údaje „1× mesačne“
+   a „Ulica 1“ cez stĺpec aj rám (761 px: o 57 a 96 px). Hranica 1023 px = hamburger navu
+. V `.find` e-mail (19 px) pretečie stĺpec 5fr do ~920 px (761 px: o 72 px).
+   Plagát a kvíz aj kontakt pod sebou ako na mobile, odsadenia ostávajú desktopové. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .duo,
+  .find {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* ---------- Mobil (≤ 760 px) ---------- */
+@media (max-width: 760px) {
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .poster-in {
+    padding: 20px 18px 0;
+  }
+  .stub {
+    margin: 20px -18px 0;
+    padding: 14px 18px 18px;
+  }
+  .quiz {
+    padding: 24px 18px;
+  }
+  .find {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .support {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 0 0;
+    margin-top: 64px;
+  }
+  .support-logo {
+    max-width: 240px;
+  }
+}

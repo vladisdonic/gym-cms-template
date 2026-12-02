@@ -1,0 +1,151 @@
+/*
+ * Premenné Payloadu → sémantické tokeny z tokens.css.
+ *
+ * Payload ich definuje v @layer payload-default (:root a html[data-theme='dark']). Nevrstvený
+ * CSS vyhrá bez !important, preto stačí jedna definícia na :root — tokeny sa v tmavom režime
+ * prepínajú samé (html[data-theme='dark'] v tokens.css), Payloadovo otáčanie škály sa nepoužije.
+ *
+ * Elevation (Payload: 0 = plocha … 1000 = najsilnejší text)
+ * ┌────────────┬───────────────┬──────────────────────────────────────────────────────┐
+ * │ elevation  │ token         │ kde ho Payload používa                               │
+ * ├────────────┼───────────────┼──────────────────────────────────────────────────────┤
+ * │ 0          │ --surface     │ karty, popupy, pozadie inputu                        │
+ * │ 50         │ --surface-3   │ jemná plocha (nepárne riadky, panel)                 │
+ * │ 100        │ --hover       │ hover, read-only pole                                │
+ * │ 150        │ --line        │ linky, rámik inputu (--theme-border-color)           │
+ * │ 200–250    │ --line-dash   │ silnejšie linky, hover rámika, neaktívne tlačidlo    │
+ * │ 300–350    │ --faint-2     │ ikony bez dôrazu                                     │
+ * │ 400–450    │ --faint       │ placeholder, ikony                                   │
+ * │ 500–550    │ --muted-2     │ popisy, pomocný text                                 │
+ * │ 600        │ --muted       │ sekundárny text                                      │
+ * │ 650–700    │ --text-2      │ text v tabuľkách, menej dôležitý obsah               │
+ * │ 750        │ --ink-2       │                                                      │
+ * │ 800–850    │ --ink         │ text (--theme-text)                                  │
+ * │ 900–1000   │ --ink-strong  │ nadpisy, najsilnejší text                            │
+ * └────────────┴───────────────┴──────────────────────────────────────────────────────┘
+ *
+ * Ostatné
+ *   --theme-bg              → --ground       (plocha adminu, html)
+ *   --theme-input-bg        → --surface
+ *   --theme-text            → --ink
+ *   --theme-border-color    → --line
+ *   --theme-overlay         → --scrim
+ *   --theme-success-*       → akcent: 50–150 --accent-soft, 200–350 akcent 35 % na --surface,
+ *                             400–600 --accent, 650–950 akcent zmiešaný s --ink (text na jemnej ploche)
+ *                             (Payload ním kreslí fokus, výber a aktívne prvky)
+ *   --theme-error-*         → 50–150 --del-bg, 200–350 --danger 40 % na --surface,
+ *                             400–600 --danger, 650–950 --del-fg
+ *   --theme-warning-*       → 50–150 --warn-bg, 200–600 --warn-line, 650–950 --warn-fg
+ *   --style-radius-s/m/l    → --r-2 (input, tlačidlo) / --r-3 (popup, menu) / --r-3 (karta);
+ *                             Payload má na -l aj štítky (Pill) — tvar 999 px dostanú v R2/R4
+ *   --font-body             → --font-ui;  --font-mono je v tokens.css
+ *   --accessibility-outline → 2 px akcent (fokus klávesnicou)
+ */
+:root {
+  --theme-bg: var(--ground);
+  --theme-input-bg: var(--surface);
+  --theme-text: var(--ink);
+  --theme-border-color: var(--line);
+  --theme-overlay: var(--scrim);
+
+  --theme-elevation-0: var(--surface);
+  --theme-elevation-50: var(--surface-3);
+  --theme-elevation-100: var(--hover);
+  --theme-elevation-150: var(--line);
+  --theme-elevation-200: var(--line-dash);
+  --theme-elevation-250: var(--line-dash);
+  --theme-elevation-300: var(--faint-2);
+  --theme-elevation-350: var(--faint-2);
+  --theme-elevation-400: var(--faint);
+  --theme-elevation-450: var(--faint);
+  --theme-elevation-500: var(--muted-2);
+  --theme-elevation-550: var(--muted-2);
+  --theme-elevation-600: var(--muted);
+  --theme-elevation-650: var(--text-2);
+  --theme-elevation-700: var(--text-2);
+  --theme-elevation-750: var(--ink-2);
+  --theme-elevation-800: var(--ink);
+  --theme-elevation-850: var(--ink);
+  --theme-elevation-900: var(--ink-strong);
+  --theme-elevation-950: var(--ink-strong);
+  --theme-elevation-1000: var(--ink-strong);
+
+  --kit-theme-success-mid: color-mix(in oklab, var(--accent) 35%, var(--surface));
+  --kit-theme-success-text: color-mix(in oklab, var(--accent) 70%, var(--ink));
+  --theme-success-50: var(--accent-soft);
+  --theme-success-100: var(--accent-soft);
+  --theme-success-150: var(--accent-soft);
+  --theme-success-200: var(--kit-theme-success-mid);
+  --theme-success-250: var(--kit-theme-success-mid);
+  --theme-success-300: var(--kit-theme-success-mid);
+  --theme-success-350: var(--kit-theme-success-mid);
+  --theme-success-400: var(--accent);
+  --theme-success-450: var(--accent);
+  --theme-success-500: var(--accent);
+  --theme-success-550: var(--accent);
+  --theme-success-600: var(--accent);
+  --theme-success-650: var(--kit-theme-success-text);
+  --theme-success-700: var(--kit-theme-success-text);
+  --theme-success-750: var(--kit-theme-success-text);
+  --theme-success-800: var(--kit-theme-success-text);
+  --theme-success-850: var(--kit-theme-success-text);
+  --theme-success-900: var(--kit-theme-success-text);
+  --theme-success-950: var(--kit-theme-success-text);
+  /* Payload priamo: ikony vo výbere priečinkov */
+  --color-success-900: var(--kit-theme-success-text);
+
+  --kit-theme-error-mid: color-mix(in oklab, var(--danger) 40%, var(--surface));
+  --theme-error-50: var(--del-bg);
+  --theme-error-100: var(--del-bg);
+  --theme-error-150: var(--del-bg);
+  --theme-error-200: var(--kit-theme-error-mid);
+  --theme-error-250: var(--kit-theme-error-mid);
+  --theme-error-300: var(--kit-theme-error-mid);
+  --theme-error-350: var(--kit-theme-error-mid);
+  --theme-error-400: var(--danger);
+  --theme-error-450: var(--danger);
+  --theme-error-500: var(--danger);
+  --theme-error-550: var(--danger);
+  --theme-error-600: var(--danger);
+  --theme-error-650: var(--del-fg);
+  --theme-error-700: var(--del-fg);
+  --theme-error-750: var(--del-fg);
+  --theme-error-800: var(--del-fg);
+  --theme-error-850: var(--del-fg);
+  --theme-error-900: var(--del-fg);
+  --theme-error-950: var(--del-fg);
+
+  --theme-warning-50: var(--warn-bg);
+  --theme-warning-100: var(--warn-bg);
+  --theme-warning-150: var(--warn-bg);
+  --theme-warning-200: var(--warn-line);
+  --theme-warning-250: var(--warn-line);
+  --theme-warning-300: var(--warn-line);
+  --theme-warning-350: var(--warn-line);
+  --theme-warning-400: var(--warn-line);
+  --theme-warning-450: var(--warn-line);
+  --theme-warning-500: var(--warn-line);
+  --theme-warning-550: var(--warn-line);
+  --theme-warning-600: var(--warn-line);
+  --theme-warning-650: var(--warn-fg);
+  --theme-warning-700: var(--warn-fg);
+  --theme-warning-750: var(--warn-fg);
+  --theme-warning-800: var(--warn-fg);
+  --theme-warning-850: var(--warn-fg);
+  --theme-warning-900: var(--warn-fg);
+  --theme-warning-950: var(--warn-fg);
+
+  --style-radius-s: var(--r-2);
+  --style-radius-m: var(--r-3);
+  --style-radius-l: var(--r-3);
+
+  --font-body: var(--font-ui);
+
+  --accessibility-outline: 2px solid var(--accent);
+  --accessibility-outline-offset: 2px;
+}
+
+/* Tabulárne číslice pre časy, dátumy a počty — nové UI ich používa cez triedu */
+.kit-num {
+  font-variant-numeric: tabular-nums;
+}

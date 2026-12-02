@@ -1,0 +1,8 @@
+packages:
+  - 'packages/*'
+
+# Natívne buildy, ktoré pnpm smie spustiť pri inštalácii
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true

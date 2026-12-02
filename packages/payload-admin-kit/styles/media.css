@@ -1,0 +1,441 @@
+/*
+ * Knižnica médií: mriežka dlaždíc, filtre typu a detail súboru.
+ * Rám hlavnej plochy, riadok nástrojov (.kit-list-toolbar, .kit-chip, .kit-segment) a panel
+ * z boku (.kit-peek) sú z list.css — tu len to, čo je pre médiá iné.
+ */
+
+/* ---------- Riadok nástrojov: filtre vľavo, mriežka / tabuľka vpravo ---------- */
+.kit-media-toolbar__view {
+  margin-left: auto;
+}
+
+.kit-media-toolbar .kit-segment__item {
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.kit-media-toolbar .kit-segment__item[aria-checked='true'] {
+  color: var(--ink);
+}
+
+.kit-chip--warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn-fg);
+}
+
+.kit-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-round);
+  background: var(--dot-warn);
+}
+
+.kit-chip--warn[aria-pressed='true'] .kit-chip__dot {
+  background: currentColor;
+}
+
+/* ---------- Mriežka ---------- */
+.kit-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 14px 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-media-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-media-tile__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  background-color: var(--sunken);
+  background-image: var(--placeholder-stripes);
+  box-shadow: var(--shadow-ring);
+  transition: box-shadow 150ms ease;
+}
+
+.kit-media-tile[aria-pressed='true'] .kit-media-tile__frame {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.kit-media-tile:focus-visible {
+  outline: none;
+}
+
+.kit-media-tile:focus-visible .kit-media-tile__frame {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+
+.kit-media-tile__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kit-media-tile__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 2px;
+  line-height: 1.35;
+}
+
+.kit-media-tile__name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-media-tile__meta {
+  color: var(--muted-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Odznaky v rohu dlaždice: „Bez popisu“ vľavo, video vpravo */
+.kit-media-badge {
+  position: absolute;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.kit-media-badge--warn {
+  left: 6px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.kit-media-badge--video {
+  right: 6px;
+  background: var(--media-badge-bg);
+  color: var(--on-inverse);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-media-tile:hover .kit-media-tile__name {
+    color: var(--ink-strong);
+  }
+}
+
+/* ---------- Detail súboru (panel z boku, list.css .kit-peek) ---------- */
+.kit-media-detail__name {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kit-media-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 18px 24px;
+}
+
+.kit-media-detail__figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kit-media-detail__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.kit-media-detail__hint svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.kit-media-detail__video,
+.kit-media-detail__empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-3);
+  background-color: var(--sunken);
+  background-image: var(--placeholder-stripes);
+  object-fit: contain;
+}
+
+/* Obrázok s bodom záujmu: rám má presne rozmery obrázka, percentá bodu sedia */
+.kit-media-focal {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  background: var(--sunken);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.kit-media-focal__image {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  pointer-events: none;
+}
+
+.kit-media-focal__handle {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  padding: 0;
+  border: 2px solid var(--on-inverse);
+  border-radius: var(--r-round);
+  background: transparent;
+  box-shadow: var(--shadow-focal);
+  cursor: grab;
+}
+
+.kit-media-focal__handle:active {
+  cursor: grabbing;
+  scale: 1;
+}
+
+.kit-media-focal__handle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kit-media-focal__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: var(--r-round);
+  background: var(--on-inverse);
+}
+
+/* Alt text */
+.kit-media-alt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kit-media-alt__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kit-media-alt__note {
+  color: var(--ok-fg-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kit-media-alt__note.is-missing {
+  color: var(--warn-fg);
+}
+
+.kit-media-alt__input {
+  padding: 9px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  resize: none;
+}
+
+.kit-media-alt__input[aria-invalid='true'] {
+  border-color: var(--warn-line);
+}
+
+.kit-media-alt__input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.kit-media-alt__input::placeholder {
+  color: var(--faint);
+}
+
+.kit-media-alt__help {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+/* Vlastnosti: mriežka 116 px ako v návrhu */
+.kit-media-detail__props {
+  font-size: 13.5px;
+}
+
+.kit-media-detail__props > div {
+  grid-template-columns: 116px minmax(0, 1fr);
+}
+
+.kit-media-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-media-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.kit-media-version {
+  padding: 2px 7px;
+  border-radius: var(--r-1);
+  background: var(--ground);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-media-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kit-media-detail__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-media-detail__action:hover {
+    background: var(--hover);
+  }
+}
+
+.kit-media-detail__action:disabled {
+  color: var(--muted);
+  cursor: progress;
+}
+
+/* Pás priebehu nahrávania: šírka sa nemení, len scaleX z ľavého okraja (transform) */
+.kit-progress {
+  flex-basis: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--sunken-2);
+}
+
+.kit-progress__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 200ms var(--ease-out);
+}
+
+/* Neurčitý pás v lište dokumentu (nahrávanie bez známeho priebehu): jazdec sa posúva transformom */
+.kit-progress--busy {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  flex-basis: auto;
+  border-radius: 0;
+}
+
+.kit-progress--busy .kit-progress__bar {
+  width: 35%;
+  transition: none;
+  animation: kit-progress-busy 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes kit-progress-busy {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-progress--busy .kit-progress__bar {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .kit-progress__bar {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .kit-media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+    gap: 12px 10px;
+  }
+}

@@ -1,0 +1,8 @@
+/* Landing stránky z blokov (B1, app/(frontend)/[slug]). Odsadenie .sec-text je v trainings.css
+   pri .sec-faq, .prose v article.css. */
+
+/* Blok Text končí bez spodného okraja posledného odseku (padding dá sekcia). `:is()` namiesto
+   `> :last-child`: v náhľade je text obalený `display: contents` (FieldArea). */
+.sec-text .prose :is(p, ul, ol):last-child {
+  margin-bottom: 0;
+}

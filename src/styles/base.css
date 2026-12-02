@@ -1,0 +1,73 @@
+/* Základ stránky (gg.css). */
+html {
+  background: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+}
+
+.gg {
+  position: relative;
+  overflow-x: clip; /* nie hidden — inak nefunguje position: sticky */
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--f-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.gg *,
+.gg *::before,
+.gg *::after {
+  box-sizing: border-box;
+}
+
+.gg img {
+  display: block;
+  max-width: 100%;
+}
+
+.gg h1,
+.gg h2,
+.gg h3,
+.gg p {
+  margin: 0;
+}
+
+/* Sekcie sú priame deti .gg (resp. <main> v ňom) s nepriehľadným pozadím (prekryjú sticky
+   kapitoly). Forest glow pridáva layout/Section (3.4). */
+.gg > section,
+.gg > main > section {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+}
+
+.gg > section.hero,
+.gg > main > section.hero {
+  z-index: 1;
+}
+
+/* Mobilné layoutové utility návrhu. */
+@media (max-width: 760px) {
+  .stack-m {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .g-m1 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .g-m2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .hide-m {
+    display: none !important;
+  }
+}

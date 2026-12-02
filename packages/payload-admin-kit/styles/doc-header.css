@@ -1,0 +1,252 @@
+/*
+ * Jednoriadková hlavička dokumentu, návrh 
+ * header: drobčeky vľavo, stav, tlačidlá vpravo — v jednom riadku namiesto hlavičky Payloadu
+ * (.app-header s drobčekmi) a lišty dokumentu pod ňou.
+ *
+ * `DocHeader` je v slote beforeDocumentControls, teda vnútri .doc-controls__controls (vpravo).
+ * Obaly lišty Payloadu (__content, __controls-wrapper, __controls) sú `display: contents`,
+ * takže stav, tlačidlá a menu „⋮“ sú priamo položkami jedného flex riadku a `order` ich zoradí:
+ * drobčeky (-2) · stav (-1, vyplní voľné miesto) · tlačidlá (0) · menu (1).
+ * Všetko len pri `:has(.kit-doc-header)` — dokumenty bez hlavičky kitu (zásuvky, MCP kľúče)
+ * ostávajú Payloadu. Interné triedy Payloadu — pri upgrade skontrolovať.
+ */
+
+/* Hlavička Payloadu (drobčeky, avatar) sa v dokumente nezobrazuje; účet je v bočnom paneli */
+.template-default:has(.kit-doc-header) .app-header {
+  display: none;
+}
+
+.doc-controls:has(.kit-doc-header) {
+  top: 0;
+}
+
+.doc-controls:has(.kit-doc-header) .doc-controls__wrapper {
+  flex-flow: row nowrap; /* dlhý názov sa oreže, tlačidlá ostanú v riadku */
+  align-items: center;
+  gap: 8px 12px;
+  height: auto;
+  min-height: 54px;
+  padding: 10px 14px 10px 20px;
+}
+
+.doc-controls:has(.kit-doc-header)
+  :is(.doc-controls__content, .doc-controls__controls-wrapper, .doc-controls__controls) {
+  display: contents;
+}
+
+.doc-controls:has(.kit-doc-header) :is(.doc-controls__controls, .doc-controls__meta)::after {
+  display: none;
+}
+
+/* Stav (štítok) ostáva celý; pri nedostatku miesta sa oreže stav uloženia, potom názov */
+.doc-controls:has(.kit-doc-header) .doc-controls__meta {
+  order: -1;
+  flex: none; /* voľné miesto vyplní stav uloženia (.kit-save-state, unsaved.css) */
+  width: auto;
+  min-width: min-content;
+}
+
+/*
+ * Text automatického ukladania Payloadu („Naposledy uložené pred …“) v lište nie je: stav
+ * ukazuje štítok a stav uloženia (unsaved/SaveState). Ani text nového záznamu „Vytváranie nového …“
+ * — opakuje drobček „Vytvoriť nové“.
+ */
+.doc-controls:has(.kit-doc-header)
+  .doc-controls__meta
+  > li:is(:has(> .autosave), :has(> .doc-controls__value:only-child)) {
+  display: none;
+}
+
+.doc-controls:has(.kit-doc-header) .doc-controls__popup {
+  order: 1;
+}
+
+/*
+ * Tlačidlá sa nezmenšujú — miesto uvoľní stav uloženia a orezaný názov v drobčekoch.
+ * :where() = nulová špecificita, takže vlastné pravidlá položiek kitu (.kit-doc-header,
+ * .kit-save-state) ju prebijú bez zoznamu výnimiek.
+ */
+:where(.doc-controls:has(.kit-doc-header)) :is(.doc-controls__controls > *, .doc-controls__popup) {
+  flex-shrink: 0;
+}
+
+.kit-doc-header {
+  display: flex;
+  order: -2;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Tlačidlo bočného panela len na mobile (na počítači je zbalenie panela Payloadu vľavo hore) */
+.kit-doc-header__menu {
+  display: none;
+}
+
+.kit-doc-header__crumbs {
+  min-width: 0;
+}
+
+.kit-doc-header__crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-2);
+  font-size: 13.5px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.kit-doc-header__crumbs li {
+  flex: none;
+}
+
+.kit-doc-header__crumbs a {
+  color: var(--muted-2);
+  text-decoration: none;
+}
+
+.kit-doc-header__home a {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-1);
+}
+
+.kit-doc-header__sep {
+  color: var(--faint-2);
+}
+
+.kit-doc-header__current {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-doc-header__crumbs a:hover {
+    color: var(--ink);
+  }
+}
+
+.kit-doc-header__crumbs a:focus-visible {
+  border-radius: var(--r-0);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/*
+ * Odsadenie z návrhu (10 14 10 20) namiesto okrajov Payloadu: --gutter-h 0 vynuluje padding
+ * .gutter aj záporný okraj pruhu zamknutia (states.css); na počítači je vľavo hore tlačidlo
+ * zbalenia panela Payloadu → drobčeky začínajú za ním.
+ */
+.doc-controls:has(.kit-doc-header) {
+  --gutter-h: 0px;
+}
+
+@media (min-width: 769px) {
+  .doc-controls:has(.kit-doc-header) .doc-controls__wrapper {
+    padding-left: 56px;
+  }
+}
+
+/*
+ * Mobil a tablet: drobčeky s tlačidlom panela na celý prvý riadok (stredné položky sa
+ * schovajú, ostane značka a názov), stav a tlačidlá pod nimi. Payload na týchto šírkach
+ * lepí lištu so záporným `top` a stĺpcovým rozložením — tu platí riadok vyššie.
+ */
+@media (max-width: 1024px) {
+  .doc-controls:has(.kit-doc-header) .doc-controls__wrapper {
+    flex-direction: row;
+  }
+
+  .doc-controls:has(.kit-doc-header) .doc-controls__meta {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 1. riadok: panel, drobčeky (značka a názov), stav · 2. riadok: tlačidlá vpravo */
+  .doc-controls:has(.kit-doc-header) .doc-controls__wrapper {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    column-gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .doc-controls:has(.kit-doc-header) .doc-controls__wrapper::before {
+    content: '';
+    flex: 1 0 100%;
+    order: -1;
+    height: 0;
+  }
+
+  .kit-doc-header {
+    flex: 1 1 0;
+    order: -3;
+  }
+
+  .doc-controls:has(.kit-doc-header) .doc-controls__meta {
+    flex: 0 1 auto;
+    order: -2;
+  }
+
+  .kit-doc-header__menu {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-left: -6px;
+    border: 0;
+    border-radius: var(--r-2);
+    background: transparent;
+    color: var(--text-2);
+  }
+
+  .kit-doc-header__crumbs
+    li:not(.kit-doc-header__home, .kit-doc-header__current, :nth-last-child(2)) {
+    display: none;
+  }
+}
+
+/*
+ * Nadpis a popis záznamu
+ * nahrádza hlavičku Payloadu nad lištou (nadpis, záložka „Upraviť“, popis kolekcie).
+ */
+.template-default__wrap:has(.kit-doc-heading) .doc-header {
+  display: none;
+}
+
+.kit-doc-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px; /* návrh : 22 px pod popisom (s medzerou polí Payloadu) */
+}
+
+.kit-doc-heading__title {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.kit-doc-heading__description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}

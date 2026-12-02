@@ -1,0 +1,55 @@
+/* Motion. Scroll efekty develop / rise / .loop / .tick riadi components/motion
+   (GSAP ScrollTrigger + Lenis); bez JS, pred hydratáciou a pri reduced motion je všetko
+   v koncovom stave z CSS — tu sa nič neskrýva. */
+
+/* Prvok v rozbehnutom scroll efekte: CSS prechody (hover .frame img, .grp …) by scrub
+   oneskorili — v návrhu ich CSS animácia tiež obchádza. Engine atribút zruší na konci. */
+.gg [data-motion] {
+  transition: none !important;
+}
+
+/* Kotva bez vlastného focusu (skip link #obsah) dostane focus len kvôli poradiu Tab. */
+[data-anchor-focus]:focus {
+  outline: none;
+}
+
+/* Lenis (lenis/dist/lenis.css, len pravidlá, ktoré tu platia). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Reduced motion — blok z gg.css (r. 488–495). */
+@media (prefers-reduced-motion: reduce) {
+  .gg *,
+  .gg *::before,
+  .gg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero.is-pinned {
+    height: var(--heroH, 820px);
+  }
+  .route {
+    stroke-dashoffset: 0;
+  }
+  .route-walk {
+    opacity: 1;
+  }
+  .route-glow {
+    opacity: 0.16;
+  }
+  .route-dot,
+  .pin-pulse {
+    display: none;
+  }
+}

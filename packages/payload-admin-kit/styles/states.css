@@ -1,0 +1,789 @@
+/*
+ * Stavy a spätná väzba, návrh a návrhu:
+ * dialógy, notifikácie, načítavanie, chyba načítania, nenájdená stránka, zamknutý dokument
+ * a offline. Prázdna kolekcia a „Žiadne výsledky“ sú v list.css. Triedy kit-state*,
+ * kit-locked*, kit-offline sú zo src/states/. Farby len cez tokeny z tokens.css.
+ */
+
+/* ==========================================================================
+ * Karta stavu — chyba načítania (ErrorState → .kit-state) a nenájdená stránka (Interné
+ * triedy Payloadu: .not-found z @payloadcms/next NotFound). „Chyba načítania“ v návrh .
+ * ========================================================================== */
+
+.kit-error-page {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  place-items: center;
+  background: var(--ground);
+  font-family: var(--font-ui);
+}
+
+.not-found {
+  display: grid;
+  min-height: 60vh;
+  padding: 24px 0;
+  place-items: center;
+}
+
+.kit-state,
+.not-found__wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  min-height: 300px;
+  padding: 32px;
+  box-sizing: border-box;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-ring);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.not-found__wrap {
+  gap: 16px;
+}
+
+.not-found__content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kit-state__icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-3);
+  place-items: center;
+  background: var(--del-bg);
+  color: var(--del-fg);
+}
+
+.kit-state__icon .kit-i {
+  width: 20px;
+  height: 20px;
+}
+
+.kit-state__title,
+.not-found__content h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 16px/1.4 var(--font-ui);
+  letter-spacing: normal;
+}
+
+.kit-state__text,
+.not-found__content p {
+  max-width: 300px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.kit-state__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.kit-state__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13.5px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.kit-state__btn .kit-i {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-state__btn:hover {
+    background: var(--hover);
+  }
+}
+
+.kit-state__code {
+  color: var(--muted-2);
+  font: 11.5px/1.4 var(--font-mono);
+}
+
+.not-found__button.btn {
+  margin: 0;
+}
+
+/* ==========================================================================
+ * Interné triedy Payloadu — dialógy (@faceless-ui/modal, .payload__modal-item)
+ * Potvrdenie (vymazanie, odchod bez uloženia, zrušenie publikovania, odhlásenie),
+ * zamknutý dokument, prevzatý dokument, zastarané údaje — všetky majú štruktúru
+ * <dialog class="X"> > X__wrapper > X__content + X__controls. návrh : karta 380 px
+ * na --scrim namiesto rozmazaného pozadia Payloadu. Cesty sú cez priamych potomkov (`>`),
+ * inak by `[class$='__content']` zasiahlo aj `.btn__content` tlačidiel. Vnorené pravidlá, aby zoznam dialógov
+ * bol len raz (blok obsahuje len vnorené pravidlá, deklarácie sú vždy v najvnútornejšom).
+ * ========================================================================== */
+
+.payload__modal-item:is(
+  .confirmation-modal,
+  .document-locked,
+  .document-take-over,
+  .document-stale-data
+) {
+  & {
+    padding: 28px 16px;
+    box-sizing: border-box;
+  }
+
+  /* Pozadie: --scrim (Payload: --theme-bg 75 % + blur) */
+  &::before {
+    background: var(--scrim);
+    opacity: 1;
+    transition: opacity var(--dur-modal) var(--ease-out);
+  }
+
+  &::after {
+    display: none;
+  }
+
+  & > [class$='__wrapper'] {
+    gap: 14px;
+    width: 100%;
+    max-width: 380px;
+    padding: 20px;
+    box-sizing: border-box;
+    border-radius: var(--r-4);
+    background: var(--surface);
+    box-shadow: var(--shadow-modal);
+    color: var(--ink);
+    font: 400 14px/1.5 var(--font-ui);
+    transform-origin: center;
+    transition: opacity var(--dur-modal) var(--ease-out);
+  }
+
+  & > [class$='__wrapper'] > [class$='__content'] {
+    gap: 6px;
+    max-width: none;
+  }
+
+  & > [class$='__wrapper'] > [class$='__content'] > :is(h1, h2) {
+    margin: 0;
+    color: var(--ink);
+    font: 600 16px/1.4 var(--font-ui);
+    letter-spacing: normal;
+  }
+
+  & > [class$='__wrapper'] > [class$='__content'] > :is(p, span, div) {
+    color: var(--text-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  & > [class$='__wrapper'] > [class$='__content'] strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Tlačidlá vpravo, 34 px (rozmery a farby tlačidiel sú v branding.css) */
+  & > [class$='__wrapper'] > [class$='__controls'] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  & > [class$='__wrapper'] > [class$='__controls'] .btn {
+    margin: 0;
+  }
+
+  /*
+   * Pohyb.
+   * Payload otvára dialógy s transTime 0 a pri zatvorení ich hneď odpojí, preto len príchod
+   * cez @starting-style; obmedzený pohyb = len prelínanie.
+   */
+  @starting-style {
+    &::before,
+    & > [class$='__wrapper'] {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & > [class$='__wrapper'] {
+      transition:
+        opacity var(--dur-modal) var(--ease-out),
+        scale var(--dur-modal) var(--ease-out);
+    }
+
+    @starting-style {
+      & > [class$='__wrapper'] {
+        scale: 0.96;
+      }
+    }
+  }
+}
+
+/*
+ * Odchod bez uloženia: „Presto odísť“ zahodí zmeny → textové nebezpečné tlačidlo vľavo
+ *; „Zostať“ ostáva vedľajšie vpravo.
+ */
+.payload__modal-item--slug-leave-without-saving #confirm-action {
+  --bg-color: transparent;
+  --hover-bg: var(--hover);
+  --color: var(--danger);
+  --hover-color: var(--danger);
+  --btn-border: 1px solid transparent;
+  --hover-btn-border: 1px solid transparent;
+  --btn-font-weight: 500;
+  order: -1;
+  margin-inline-end: auto;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+ * Interné triedy Payloadu — notifikácie (Sonner, .payload-toast-*)
+ * návrh : úspech a info tmavé (--inverse), chyba a varovanie svetlé s linkou;
+ * vpravo dole, najviac 3 naraz (admin.toast.limit z pluginu).
+ * ========================================================================== */
+
+.payload-toast-container .payload-toast-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  min-height: 44px;
+  padding: 10px 40px 10px 14px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--r-3);
+  background: var(--inverse);
+  box-shadow: var(--shadow-toast);
+  color: var(--on-inverse);
+  font: 400 13.5px/1.35 var(--font-ui);
+}
+
+.payload-toast-container .payload-toast-item .toast-title {
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* Chyba a varovanie: svetlá karta s linkou */
+.payload-toast-container .payload-toast-item:is(.toast-error, .toast-warning) {
+  background: var(--surface);
+  box-shadow: var(--shadow-toast-light);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/*
+ * Ikona: krúžok 18 px so znakom namiesto SVG Payloadu — úspech fajka na --dot-ok (návrh
+ * #2F8C50), info „i“, chyba a varovanie „!“. Vlastný obsah toastu (napr. zoznam neplatných
+ * polí) Sonner vykreslí bez ikony → krúžok kreslí ::before samotného toastu.
+ */
+.payload-toast-container .payload-toast-item .toast-icon,
+.payload-toast-container
+  .payload-toast-item:is(.toast-error, .toast-warning):not(:has(.toast-icon))::before {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-round);
+  place-items: center;
+  font: 700 11px/1 var(--font-ui);
+}
+
+.payload-toast-container .payload-toast-item .toast-icon > svg {
+  display: none;
+}
+
+.payload-toast-container .payload-toast-item.toast-success .toast-icon {
+  background: var(--dot-ok);
+  color: var(--surface);
+}
+
+.payload-toast-container .payload-toast-item.toast-success .toast-icon::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  mask: var(--kit-icon-check-bold) center / contain no-repeat;
+}
+
+.payload-toast-container .payload-toast-item.toast-info .toast-icon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.payload-toast-container .payload-toast-item.toast-info .toast-icon::before {
+  content: 'i';
+}
+
+.payload-toast-container .payload-toast-item:is(.toast-error, .toast-warning) .toast-icon::before,
+.payload-toast-container
+  .payload-toast-item:is(.toast-error, .toast-warning):not(:has(.toast-icon))::before {
+  content: '!';
+}
+
+.payload-toast-container .payload-toast-item.toast-error .toast-icon,
+.payload-toast-container .payload-toast-item.toast-error:not(:has(.toast-icon))::before {
+  background: var(--del-bg);
+  color: var(--del-fg);
+}
+
+.payload-toast-container .payload-toast-item.toast-warning .toast-icon,
+.payload-toast-container .payload-toast-item.toast-warning:not(:has(.toast-icon))::before {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+/*
+ * Zatvoriť: ikonové tlačidlo 28 px vpravo. Sonner má neuvrstvené :where() pravidlá (vľavo
+ * hore, linka, biela plocha), ktoré prebijú vrstvené pravidlá Payloadu — preto celá pozícia.
+ */
+.payload-toast-container .payload-toast-item .payload-toast-close-button {
+  display: grid;
+  top: 50%;
+  left: auto;
+  width: 28px;
+  height: 28px;
+  inset-inline-end: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  transform: translateY(-50%);
+  place-items: center;
+  color: var(--on-inverse-muted);
+  cursor: pointer;
+}
+
+.payload-toast-container .payload-toast-item .payload-toast-close-button svg {
+  width: 12px;
+  height: 12px;
+}
+
+.payload-toast-container
+  .payload-toast-item:is(.toast-error, .toast-warning)
+  .payload-toast-close-button {
+  color: var(--muted-2);
+}
+
+.payload-toast-container .payload-toast-item .payload-toast-close-button:focus-visible {
+  outline-offset: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .payload-toast-container .payload-toast-item .payload-toast-close-button:hover {
+    background: var(--inverse-selected);
+    color: var(--on-inverse);
+  }
+
+  .payload-toast-container
+    .payload-toast-item:is(.toast-error, .toast-warning)
+    .payload-toast-close-button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+/*
+ * Akcia v toaste („Späť“, kitToast): textové tlačidlo za textom, vľavo od „Zatvoriť“.
+ * Sonner ho vykreslí ako <button data-button data-action> s triedou `kit-toast-action`.
+ */
+.payload-toast-container .payload-toast-item .kit-toast-action {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--on-inverse);
+  font: 600 13px/1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.payload-toast-container .payload-toast-item .kit-toast-action:active {
+  scale: 0.96;
+}
+
+.payload-toast-container .payload-toast-item .kit-toast-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.payload-toast-container .payload-toast-item:is(.toast-error, .toast-warning) .kit-toast-action {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .payload-toast-container .payload-toast-item .kit-toast-action:hover {
+    background: var(--inverse-selected);
+  }
+
+  .payload-toast-container
+    .payload-toast-item:is(.toast-error, .toast-warning)
+    .kit-toast-action:hover {
+    background: var(--hover);
+  }
+}
+
+/*
+ * Pohyb.
+ * Sonner posúva cez transform; Payload a Sonner animujú aj výšku, tieň a obsah s ease-in.
+ * Obmedzený pohyb vypína Sonner sám (bez prechodov).
+ */
+.payload-toast-container [data-sonner-toast].payload-toast-item {
+  transition:
+    transform var(--dur-toast) ease,
+    opacity var(--dur-toast) ease;
+}
+
+.payload-toast-container .payload-toast-item .toast-content {
+  transition: opacity 100ms var(--ease-out);
+}
+
+/* ==========================================================================
+ * Interné triedy Payloadu — načítavanie
+ * návrh : kostra --skeleton s pulzom opacity 1.6 s (nie posun lesku), kruhový
+ * indikátor až po 1 s; návrhu: len transform / opacity.
+ * ========================================================================== */
+
+@keyframes kit-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.shimmer-effect,
+.shimmer-effect--transparent {
+  --shine-bg: var(--skeleton);
+  border-radius: var(--r-1);
+  background-color: var(--skeleton);
+  animation: kit-skeleton 1.6s ease-in-out infinite;
+}
+
+.shimmer-effect__shine {
+  display: none;
+}
+
+/* Prekrytie pri ukladaní: tlmená plocha a kruhový indikátor až po 1 s */
+.loading-overlay {
+  color: var(--muted);
+  transition: opacity 250ms ease;
+}
+
+.loading-overlay::after {
+  background-color: var(--ground);
+  opacity: 0.7;
+}
+
+.loading-overlay__bars {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: var(--r-round);
+  /* kit-spin a kit-spin-show z branding.css (spinner tlačidla: otáčanie, ukáže sa po 1 s) */
+  opacity: 0;
+  animation:
+    kit-spin 0.8s linear infinite,
+    kit-spin-show 150ms ease 1s forwards;
+}
+
+.loading-overlay__bar {
+  display: none;
+}
+
+.loading-overlay__text {
+  margin-top: 12px;
+  color: var(--muted);
+  font: 500 12.5px/1.4 var(--font-ui);
+  letter-spacing: normal;
+  text-transform: none;
+  opacity: 0;
+  animation: kit-spin-show 150ms ease 1s forwards;
+}
+
+/* Pás načítania stránky hore: akcent, bez prechodu šírky (Payload: width ease-in) */
+.progress-bar__progress {
+  background-color: var(--accent);
+  transition: none;
+}
+
+/*
+ * Kostry v tvare obsahu (M2). `RouteLoading` nastaví `<html data-kit-loading>` po 150 ms
+ * prechodu na inú stránku: riadky tabuľky zoznamu dostanú v bunkách pruhy (obsah ostáva
+ * v DOM, len sa skryje), dlaždice galérie Médií skryjú náhľad nad kostrou. Pulz opacity
+ * z `kit-skeleton`; nič nemení rozmery, takže nič neposkočí.
+ */
+:root[data-kit-loading]
+  :is(.collection-list, .list-drawer)
+  .table
+  tbody
+  td:not(.cell-_select, :has(.checkbox-input)) {
+  position: relative;
+}
+
+:root[data-kit-loading]
+  :is(.collection-list, .list-drawer)
+  .table
+  tbody
+  td:not(.cell-_select, :has(.checkbox-input))
+  > * {
+  visibility: hidden;
+}
+
+:root[data-kit-loading]
+  :is(.collection-list, .list-drawer)
+  .table
+  tbody
+  td:not(.cell-_select, :has(.checkbox-input))::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(50% - 5px) auto;
+  inset-inline-start: 14px;
+  width: min(60%, 180px);
+  height: 10px;
+  border-radius: var(--r-0);
+  background: var(--skeleton);
+  animation: kit-skeleton 1.6s ease-in-out infinite;
+}
+
+:root[data-kit-loading] :is(.collection-list, .list-drawer) .table tbody td:nth-child(3n)::after {
+  width: min(38%, 110px);
+}
+
+:root[data-kit-loading] :is(.collection-list, .list-drawer) .table tbody td:nth-child(4n)::after {
+  width: min(70%, 140px);
+}
+
+:root[data-kit-loading] .kit-media-tile__frame {
+  background: var(--skeleton);
+  animation: kit-skeleton 1.6s ease-in-out infinite;
+}
+
+:root[data-kit-loading] .kit-media-tile__frame > * {
+  visibility: hidden;
+}
+
+/* Karta galérie zoznamu: obrázok a text nahradí kostra (obrázok 16 : 10, dva riadky textu) */
+:root[data-kit-loading] .kit-gallery-card {
+  position: relative;
+}
+
+:root[data-kit-loading] .kit-gallery-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-3);
+  background: var(--skeleton);
+  animation: kit-skeleton 1.6s ease-in-out infinite;
+}
+
+:root[data-kit-loading] .kit-gallery-card__image {
+  visibility: hidden;
+}
+
+:root[data-kit-loading] .kit-gallery-card__body > * {
+  position: relative;
+  visibility: hidden;
+}
+
+:root[data-kit-loading] .kit-gallery-card__body > *::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto auto 0;
+  visibility: visible;
+  width: 70%;
+  height: 10px;
+  border-radius: var(--r-0);
+  background: var(--skeleton);
+  animation: kit-skeleton 1.6s ease-in-out infinite;
+}
+
+/* Náhľad dlaždice sa po načítaní prelíše cez kostru (FadeImg) */
+img.kit-media-tile__image:not([data-loaded]) {
+  opacity: 0;
+}
+
+.kit-media-tile__image {
+  transition: opacity 200ms var(--ease-out);
+}
+
+/*
+ * Zatvorenie dialógu (ModalExit): kópia odpojeného dialógu doznieva 250 ms — opacity celého
+ * kontajnera (pozadie aj karta), karta sa ešte jemne zmenší. Žiadny ease-in. Kópia nie je
+ * interaktívna (inert) a nezachytáva kliky.
+ */
+.payload__modal-item.kit-modal-exit {
+  /* `.payload__modal-item` má visibility: hidden (viditeľný je len s triedou --appearActive) */
+  visibility: visible;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--dur-modal) var(--ease-out);
+}
+
+.kit-modal-exit [class$='__wrapper'] {
+  transition: scale var(--dur-modal) var(--ease-out);
+}
+
+.payload__modal-item.kit-modal-exit--active {
+  opacity: 0;
+}
+
+.kit-modal-exit--active [class$='__wrapper'] {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-kit-loading]
+    :is(.collection-list, .list-drawer)
+    .table
+    tbody
+    td:not(.cell-_select, :has(.checkbox-input))::after,
+  :root[data-kit-loading] .kit-media-tile__frame,
+  :root[data-kit-loading] .kit-gallery-card::before,
+  :root[data-kit-loading] .kit-gallery-card__body > *::after {
+    animation: none;
+  }
+
+  .shimmer-effect,
+  .shimmer-effect--transparent {
+    animation: none;
+  }
+
+  .loading-overlay__bars {
+    animation: kit-spin-show 150ms ease 1s forwards;
+  }
+}
+
+/* ==========================================================================
+ * Dokument upravuje niekto iný (DocState → .kit-locked, portál na koniec .doc-controls)
+ * Lišta dokumentu je flex riadok s odsadením --gutter-h; pruh ide na nový riadok cez celú
+ * šírku karty a lepí sa s lištou.
+ * ========================================================================== */
+
+.doc-controls:has(> .kit-locked) {
+  flex-wrap: wrap;
+}
+
+.kit-locked {
+  /* nad rozmazaným pozadím lišty (blur-bg Payloadu = absolútne ::before/::after) */
+  position: relative;
+  z-index: 1;
+  flex-basis: 100%;
+  margin-inline: calc(-1 * var(--gutter-h));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font: 400 13.5px/1.45 var(--font-ui);
+}
+
+.kit-locked__avatar {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-round);
+  place-items: center;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.kit-locked__text {
+  flex: 1;
+  min-width: 180px;
+}
+
+.kit-locked__text strong {
+  font-weight: 600;
+}
+
+.kit-locked__take-over {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: inherit;
+  font: 600 13px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-locked__take-over:hover {
+    background: var(--surface);
+  }
+}
+
+/* Pruh nahrádza ikonu zámku a „Prevziať“ Payloadu v lište (tlačidlo kitu ho spustí) */
+.doc-controls:has(> .kit-locked) :is(.doc-controls__meta-icons, #take-over) {
+  display: none;
+}
+
+/* ==========================================================================
+ * Offline (DocState → .kit-offline v lište dokumentu), návrh „Stratené pripojenie“
+ * ========================================================================== */
+
+.kit-offline {
+  /* prvý v skupine ovládačov lišty (pred históriou a režimom písania) */
+  order: -1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font: 500 12.5px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.kit-offline .kit-i {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 600px) {
+  .kit-offline {
+    font-size: 0;
+    gap: 0;
+    padding: 0 7px;
+  }
+}

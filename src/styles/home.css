@@ -1,0 +1,469 @@
+/* Homepage — importuje len app/(frontend)/page.tsx.
+    hero (statický stav), príbeh, kapitoly (gg.css
+  ). Sekcie / pridajú svoje bloky nižšie. */
+
+/* ---------- 00 Hero ---------- */
+/* Nepripnutý stav: výška 820 px (≤760 px: 720 px), plné video, bočné fotky (opacity 0), slovo
+   v pozadí a popiska sú pod videom — rovnako ako návrh bez scroll-driven animácií.
+   Pripnutie (.is-pinned + --heroH na sekcii) a zoom-out riadi motion/HeroScroll. */
+.hero {
+  position: relative;
+  height: var(--heroH, 820px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero.is-pinned {
+    height: calc(var(--heroH, 820px) + 950px);
+  }
+  /* Začiatočný stav timeline (fill: both) na scrolle 0, kým sa GSAP nenačíta a nenastaví inline
+     štýly — inak by video po načítaní poskočilo na scale(1.14). */
+  .is-pinned .hero-zoom {
+    transform: scale(1.14);
+  }
+  .is-pinned .hero-bgword,
+  .is-pinned .hero-cap {
+    opacity: 0;
+  }
+}
+/* Pred hydratáciou (len so zapnutým JS, data-pin ešte chýba) rovnaké rozloženie ako po pripnutí:
+   --heroH = max(640px, V), sekcia + 950 px. HeroScroll potom podmienku len potvrdí → obsah pod hero
+   sa neposunie (CLS). Domovská stránka je vždy dlhšia ako V + 1200 px. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (height < 1600px) {
+  .hero:not([data-pin]) {
+    --heroH: max(640px, 100vh);
+    height: calc(var(--heroH) + 950px);
+  }
+  .hero:not([data-pin]) .hero-zoom {
+    transform: scale(1.14);
+  }
+  .hero:not([data-pin]) .hero-bgword,
+  .hero:not([data-pin]) .hero-cap {
+    opacity: 0;
+  }
+}
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: var(--heroH, 820px);
+  overflow: hidden;
+  background: var(--ink);
+}
+.hero-bgword {
+  /* veľkosť, line-height a letter-spacing: type.css */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-ghost);
+  white-space: nowrap;
+}
+.hero-side {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  width: min(23vw, 360px);
+  margin: 0;
+  padding: 12px 12px 0;
+  background: var(--bone);
+  opacity: 0;
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.hero-side img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.hero-side .m {
+  padding: 10px 1px 12px;
+  font-size: 11px;
+  color: var(--paper-ink);
+}
+.hero-side.l {
+  left: 6%;
+  transform: translate(0, -58%) rotate(-4deg);
+}
+.hero-side.r {
+  right: 6%;
+  transform: translate(0, -40%) rotate(3deg);
+}
+.hero-cap.m {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6.5%;
+  z-index: 2;
+  text-align: center;
+  color: var(--mint-dim);
+}
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  clip-path: inset(0% 0% 0% 0% round 0px);
+}
+/* Filmové zrno cez veľké zábery (video 1280 × 720 px a zväčšené snímky sú vo veľkom mäkké).
+   V hero sa orezáva spolu s videom pri zoom-oute. */
+.hero-media::after,
+.chap-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 220px; /* = šírka dlaždice v --grain */
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+}
+/* Nad prehrávaným videom sa blend počíta každý snímok — telefóny a dotykové zariadenia
+   ostávajú v hero bez zrna. */
+@media (max-width: 760px), (hover: none) {
+  .hero-media::after {
+    display: none;
+  }
+}
+.hero-zoom {
+  position: absolute;
+  inset: 0;
+}
+.hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: kb 24s ease-in-out infinite alternate;
+}
+/* Poster je <img> so srcset (LCP, ); video leží nad ním, priehľadné, kým neprehrá prvý snímok.
+   Ken Burns beží na oboch od načítania rovnako, preto pri prelínaní neposkočia. */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.hero-video.is-playing {
+  opacity: 1;
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 12, 11, 0.5) 0%,
+    rgba(12, 12, 11, 0) 26%,
+    rgba(12, 12, 11, 0) 46%,
+    rgba(12, 12, 11, 0.9) 100%
+  );
+}
+.hero-tag {
+  position: absolute;
+  top: 116px;
+  right: var(--edge);
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rec {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: blink 1.6s steps(2, end) infinite;
+}
+.hero-copy {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 46px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.gg .hero-eyebrow {
+  margin-bottom: 20px; /* prebije .gg p { margin: 0 } */
+}
+.hero-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+  max-width: 340px;
+}
+.hero-lede {
+  font-size: var(--tx-m);
+  line-height: 1.4;
+  font-style: italic;
+}
+
+@keyframes kb {
+  to {
+    transform: scale(1.07) translate(-1%, -1.2%);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* ---------- 01 Príbeh klubu ---------- */
+.wrap.story {
+  padding-top: 180px;
+  padding-bottom: 140px;
+}
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+}
+.story-side {
+  grid-column: span 3;
+}
+.story-text {
+  grid-column: span 9;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.story-p {
+  font-size: clamp(30px, 3.9vw, 58px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.story-p--mute {
+  color: var(--mute);
+}
+.story-p em {
+  color: var(--bone);
+  font-style: italic;
+}
+.story-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 110px;
+}
+.story-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.story-fact .d {
+  overflow-wrap: break-word; /* poistka pre dlhé slovo z CMS — nikdy nepretečie do suseda */
+}
+
+/* ---------- Kapitoly (stacking cards) ---------- */
+/* .chap je sticky len vo vnútri .chaps — nasledujúca sekcia (z-index 2, nepriehľadné pozadie)
+   ich preto prekryje a nikdy sa nepodsúva pod ne (3.5). */
+.chaps {
+  position: relative;
+  isolation: isolate;
+}
+.chap {
+  position: sticky;
+  top: 0;
+  height: 660px;
+  overflow: hidden;
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+}
+.chap-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chap-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(12, 12, 11, 0.92) 0%,
+    rgba(12, 12, 11, 0.55) 42%,
+    rgba(12, 12, 11, 0) 70%
+  );
+}
+.chap-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 120px 40px 48px;
+}
+.chap-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  height: 100%;
+}
+.chap-split .txt {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 120px 48px 48px var(--edge-vw);
+}
+.chap-split .pic {
+  position: relative;
+  overflow: hidden;
+}
+.chap-split .pic img {
+  position: absolute; /* fotka neurčuje výšku riadku — tú dáva text alebo min-height kapitoly */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chap-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+.chap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  max-width: 620px;
+}
+/* Prototyp: kapitola 03 má text o 20 px širší (max-width 640 px). */
+.chap:nth-child(3) .chap-body {
+  max-width: 640px;
+}
+.chap-split .chap-body {
+  gap: 24px;
+  max-width: none;
+}
+.chap-num {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.chap-text {
+  font-size: var(--tx-m);
+  line-height: 1.45;
+  color: var(--text-soft2);
+}
+.chap-split .chap-text {
+  line-height: 1.5;
+}
+.chap-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: center;
+}
+.chap-trainers {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chap-trainers li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.chap-trainers li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.chap-trainer {
+  font-size: var(--tx);
+}
+
+/* ---------- 07 Kontakt: slot mapky ---------- */
+.home-map {
+  margin-top: 96px;
+  scroll-margin-top: 90px;
+}
+.home-map:empty {
+  margin-top: 0; /* kým  nedodá mapku, slot nepridáva medzeru */
+}
+
+/* ---------- Tablet (761–1023 px) — opravy vád návrhu, schválené 2026-11-13 ---------- */
+/* Hranica 1023 px = hamburger navu. Na desktope (≥ 1024 px) aj mobile ostáva layout
+   návrhu bez zmeny: kapitola 02 tam pretečie len do spodného paddingu (14–40 px zo 48 px,
+   namerané 1024–1920 px), obsah sa neorezáva. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  /* „1× mesačne“ má pri 35,84 px 194 px — v 4 stĺpcoch sa zmestí až od ~930 px. */
+  .story-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Pevných 660 px by orezalo zoznam trénerov (768 px: kapitola 02 potrebuje ~760 px).
+     Kapitola rastie s obsahom, .chap-in / .chap-split ju vyplnia; sticky prekrývanie ostáva. */
+  .chap {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 660px;
+  }
+  .chap-in {
+    flex: 1 0 auto;
+    width: 100%; /* margin auto vo flex stĺpci by inak zúžil blok na šírku obsahu */
+    height: auto;
+  }
+  .chap-split {
+    flex: 1 0 auto;
+    height: auto;
+  }
+}
+
+/* ---------- Mobil (≤760 px) ---------- */
+@media (max-width: 760px) {
+  .hero,
+  .hero-stage {
+    height: 720px;
+  }
+  .hero-side {
+    display: none;
+  }
+  .hero-copy {
+    bottom: 30px;
+  }
+  .hero-tag {
+    top: 92px;
+  }
+
+  .chap {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    isolation: isolate; /* zrno sa mieša len v rámci jednej kapitoly */
+  }
+  .chap-in {
+    min-height: 640px;
+    padding: 88px 18px 36px;
+  }
+  .chap-shade {
+    background: linear-gradient(180deg, rgba(12, 12, 11, 0.35) 0%, rgba(12, 12, 11, 0.88) 70%);
+  }
+  .chap-split {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .chap-split .txt {
+    gap: 28px;
+    padding: 72px var(--gutter) 36px;
+  }
+  .chap-split .pic {
+    height: 420px;
+  }
+}

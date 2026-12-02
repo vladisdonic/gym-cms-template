@@ -1,0 +1,66 @@
+/*
+ * Výrez fotky klikom pod poľom `object-position`. Obrázok a bod sú
+ * `.kit-media-focal` z media.css; tu len rám poľa a pätička.
+ */
+.kit-position {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kit-position .kit-media-focal {
+  margin: 0;
+  /* Na dotyku zvislý posun stránky ostáva (ťuknutie bod presunie, ťah do strán tiež) */
+  touch-action: pan-y;
+}
+
+.kit-position .kit-media-focal__image {
+  max-height: 220px;
+}
+
+.kit-position[data-readonly] .kit-media-focal {
+  cursor: default;
+}
+
+.kit-position__dot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2px solid var(--on-inverse);
+  border-radius: var(--r-round);
+  box-shadow: var(--shadow-focal);
+}
+
+.kit-position__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kit-position__hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.kit-position__reset {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kit-position__reset:hover {
+  text-decoration: underline;
+}
+.kit-position-host {
+  display: contents;
+}

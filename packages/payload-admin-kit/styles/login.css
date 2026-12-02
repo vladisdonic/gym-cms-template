@@ -1,0 +1,400 @@
+/*
+ * Prihlásenie a obnova hesla. Formuláre sú Payloadu (LoginView,
+ * ForgotPasswordView, ResetPasswordView v MinimalTemplate); kit dodá značku (graphics.Logo),
+ * nadpis (beforeLogin) a poznámku (afterLogin). Tmavý režim berie z tokenov ako zvyšok adminu.
+ */
+
+/* ---------- Značka: štvorec 36 px + názov ---------- */
+.kit-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.kit-logo__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-3);
+  object-fit: cover;
+}
+
+.kit-logo__mark--initials {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kit-logo__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Nadpis a poznámka ---------- */
+.kit-login-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kit-login-intro__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.kit-login-intro__subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kit-login-note {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Chyba prihlásenia: pruh role="alert" namiesto notifikácie */
+.kit-login-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-3);
+  background: var(--del-bg);
+  color: var(--del-fg);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.kit-login-error strong {
+  font-weight: 600;
+}
+
+/* Hláška Payloadu môže byť <div> (FieldErrorsToast) → v riadku za nadpisom */
+.kit-login-error__message > * {
+  display: inline;
+}
+
+/*
+ * ==========================================================================
+ * Interné triedy Payloadu — pri upgrade Payloadu skontrolovať.
+ * (@payloadcms/next 3.93: templates/Minimal, views/Login, Login/LoginForm,
+ *  ForgotPassword/ForgotPasswordForm, ResetPassword; elements/FormHeader)
+ * ==========================================================================
+ */
+
+.template-minimal {
+  min-height: 100vh;
+  padding: 64px 24px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.template-minimal__wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 380px;
+}
+
+/* Značka a nadpis bližšie k sebe (18 px) ako k formuláru (24 px) */
+.template-minimal .login__brand {
+  display: flex;
+  justify-content: flex-start;
+  width: auto;
+  margin: 0 0 -6px;
+}
+
+/* Karta formulára */
+.template-minimal :is(.login__form, .forgot-password__form, .reset-password__form) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 22px;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* Prihlásenie: „Zabudli ste heslo?“ vpravo v riadku nad heslom (v Payloade je až pod ním) */
+.template-minimal .login__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 14px;
+}
+
+.template-minimal .login__form__inputWrap {
+  display: contents;
+}
+
+.template-minimal .login__form :is(.field-type, .form-submit) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.template-minimal .login__form .field-type.password {
+  grid-row: 2;
+}
+
+.template-minimal .login__form > a {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: start;
+  z-index: 1;
+  line-height: 19.5px;
+}
+
+.template-minimal :is(.login__form > a, .forgot-password__form > a) {
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Akcent na tmavej karte nemá kontrast 4,5 : 1 → odkaz v --link (svetlejšia modrá) */
+html[data-theme='dark'] .template-minimal :is(.login__form > a, .forgot-password__form > a) {
+  color: var(--link);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .template-minimal :is(.login__form > a, .forgot-password__form > a):hover {
+    color: var(--accent-hover);
+  }
+}
+
+/* Polia: 40 px, bez hviezdičky povinného (na prihlásení je povinné všetko) */
+.template-minimal :is(.login__form, .forgot-password__form, .reset-password__form) .field-type {
+  margin: 0;
+}
+
+.template-minimal
+  :is(.login__form, .forgot-password__form, .reset-password__form)
+  .field-type
+  input {
+  height: 40px;
+  font-size: 14px;
+}
+
+.template-minimal .field-label .required {
+  display: none;
+}
+
+/* Hlavné tlačidlo na celú šírku: 42 px, radius 10, 14,5/600 */
+.template-minimal .form-submit {
+  margin-top: 4px;
+}
+
+.template-minimal :is(.form-submit .btn, .forgot-password__form__submit) {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  border-radius: var(--r-3);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* Hlavička formulára obnovy hesla (FormHeader) */
+.template-minimal .form-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.template-minimal .form-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.template-minimal .form-header p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Odkaz „Späť na prihlásenie“ pod formulárom */
+.template-minimal .forgot-password__form > a {
+  align-self: center;
+}
+
+/* Stav „E-mail odoslaný“: ikona obálky na --accent-soft, tlačidlá v riadku */
+.template-minimal .forgot-password__form:has(.forgot-password__form__actions) {
+  gap: 14px;
+  padding: 24px;
+}
+
+.template-minimal .forgot-password__form:has(.forgot-password__form__actions) .form-header {
+  position: relative;
+  padding-top: 58px;
+}
+
+.template-minimal .forgot-password__form:has(.forgot-password__form__actions) .form-header::before,
+.template-minimal .forgot-password__form:has(.forgot-password__form__actions) .form-header::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.template-minimal .forgot-password__form:has(.forgot-password__form__actions) .form-header::before {
+  border-radius: var(--r-3);
+  background: var(--accent-soft);
+}
+
+.template-minimal .forgot-password__form:has(.forgot-password__form__actions) .form-header::after {
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1.75' y='3' width='12.5' height='10' rx='2'/%3E%3Cpath d='m2.5 4.5 5.5 4 5.5-4'/%3E%3C/svg%3E")
+    center / 20px no-repeat;
+}
+
+.template-minimal .forgot-password__form__actions {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* „Poslať znova“ ako textové tlačidlo, „Späť na prihlásenie“ ako vedľajšie */
+.template-minimal .forgot-password__form__actions .forgot-password__form__submit {
+  width: auto;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.template-minimal .forgot-password__form__actions .forgot-password__form__submit:disabled {
+  background: transparent;
+  color: var(--muted-2);
+}
+
+.template-minimal .forgot-password__form__actions > a {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .template-minimal .forgot-password__form__actions > a:hover {
+    background: var(--hover);
+  }
+}
+
+@media (max-width: 768px) {
+  .template-minimal {
+    padding: 40px 16px;
+  }
+}
+
+/*
+ * Zobraziť heslo.
+ * PasswordToggle sa vloží do obalu inputu Payloadu.
+ */
+.template-minimal
+  .login__form
+  .field-type.password
+  .field-type__wrap
+  > div:has(.kit-password-toggle) {
+  position: relative;
+}
+
+.template-minimal .login__form .field-type.password input:has(~ .kit-password-toggle) {
+  padding-right: 44px;
+}
+
+.kit-password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--r-2) var(--r-2) 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.kit-password-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-password-toggle:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+/*
+ * Moment značky (D9, len prihlásenie): značka, nadpis a karta formulára jemne nastúpia (prelínanie a posun
+ * 6 px, --ease-out). Pri obmedzenom pohybe len zobrazenie bez pohybu.
+ */
+.template-minimal:has(.login__form) .template-minimal__wrap > * {
+  animation: kit-login-in var(--dur-modal) var(--ease-out) both;
+}
+
+.template-minimal:has(.login__form) .template-minimal__wrap > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.template-minimal:has(.login__form) .template-minimal__wrap > :nth-child(n + 3) {
+  animation-delay: 80ms;
+}
+
+@keyframes kit-login-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .template-minimal:has(.login__form) .template-minimal__wrap > * {
+    animation: none;
+  }
+}

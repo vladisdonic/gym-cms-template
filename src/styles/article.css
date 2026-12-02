@@ -1,0 +1,310 @@
+/* Článok `/blog/[slug]`.
+   Importuje ho len blog/[slug]/page.tsx po subpage.css a blog.css (z blog.css sú .posts, .post,
+   .post-meta, .stamp a .sr-only pre súvisiace). Inline štýly návrhu sú v triedach `art-*`.
+   Nadpisy Kanit (docs/type-scale.md): H1 fs-h1-article, H2 v texte fs-d52, art-nav fs-d34,
+   súvisiace fs-d44 / fs-d36, CTA fs-art-cta. */
+
+/* ---------- Hlavička ---------- */
+.art-head-sec {
+  padding-top: 150px; /* inline v návrhu, platí aj na mobile */
+  padding-bottom: 56px;
+}
+.art-head {
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Úvodná fotka ---------- */
+.art-cover-sec {
+  padding-bottom: 80px;
+}
+.art-cover {
+  margin: 0 auto;
+}
+.art-cover img {
+  width: 100%;
+  aspect-ratio: 21/9;
+  object-fit: cover;
+}
+.art-cover figcaption {
+  margin-top: 10px;
+}
+
+/* ---------- Text a bok ---------- */
+.art-text {
+  padding-bottom: 110px;
+}
+.art {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 56px;
+  align-items: start;
+}
+.art-aside {
+  position: sticky;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 6px;
+}
+.art-aside .row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.art-aside-v {
+  font-size: var(--tx-s);
+}
+.share {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.share a.opt {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.prose {
+  max-width: 780px;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  font-size: var(--tx-m);
+  line-height: 1.65;
+  color: var(--text-prose);
+  margin: 0 0 26px;
+}
+/* Zoznamy návrh nemá — rovnaký text ako odstavec, odsadenie odrážok. */
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+.prose li + li {
+  margin-top: 6px;
+}
+.prose .lead {
+  font-size: 27px;
+  line-height: 1.45;
+  color: var(--bone);
+}
+/* Iniciála nie je .d → bez zoom, veľkosti 1:1 z návrhu (3.3). */
+.prose .lead::first-letter {
+  float: left;
+  font-family: var(--f-display);
+  font-size: 104px;
+  line-height: 0.82;
+  padding: 10px 14px 0 0;
+  color: var(--accent);
+}
+.prose h2 {
+  margin: 34px 0 14px;
+}
+
+/* Citát */
+.pull {
+  margin: 48px 0;
+  padding: 32px 0;
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Autor: v návrhu `span.m` ako flex položka (blok); tu obalený vo <figcaption>. */
+.pull figcaption > .m {
+  display: block;
+}
+.pull blockquote {
+  margin: 0;
+  font-style: italic;
+  font-size: 34px;
+  line-height: 1.3;
+}
+
+/* Galéria */
+.art-gal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 36px 0 40px;
+}
+.art-gal figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.art-gal .wide {
+  grid-column: span 2;
+}
+.art-gal img {
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+}
+
+/* Výsledky — obal drží okraje tabuľky (BFC kvôli overflow by inak zrušil skladanie okrajov
+   s nadpisom) a pri dlhom slove ju posunie namiesto pretečenia stránky. */
+.results-scroll {
+  margin: 8px 0 36px;
+  overflow-x: auto;
+}
+.results {
+  width: 100%;
+  border-collapse: collapse;
+}
+.results th,
+.results td {
+  text-align: left;
+  padding: 15px 12px 15px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--tx);
+  vertical-align: baseline;
+}
+.results tr:last-child td {
+  border-bottom: 1px solid var(--line);
+}
+.results th {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+/* Štítky na konci textu (.grp-tags z Tréningov, tu bez trainings.css) */
+.art-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+/* ---------- Predchádzajúci / ďalší ---------- */
+.art-nav-sec {
+  padding-bottom: 110px;
+}
+.art-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  border-top: 1px solid var(--line);
+}
+.art-nav a {
+  padding: 28px 0;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.art-nav a .d {
+  transition: color 0.25s ease;
+}
+.art-nav a:hover .d {
+  color: #fff;
+}
+/* „Ďalší“ je vždy v pravom stĺpci (trieda, nie :last-child — jediný „Predchádzajúci“ by inak
+   skočil doprava). */
+.art-nav .art-nav-next {
+  grid-column: 2;
+  text-align: right;
+  align-items: flex-end;
+}
+
+/* ---------- Súvisiace ---------- */
+.art-related {
+  padding-bottom: 110px;
+}
+.tt-bar.art-related-bar {
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+  margin-bottom: 40px;
+}
+
+/* ---------- CTA ---------- */
+.art-cta {
+  padding-bottom: 120px;
+}
+
+/* ---------- Lišta náhľadu konceptu (len draftMode) ---------- */
+.preview-bar {
+  position: relative;
+  z-index: 70;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px var(--gutter);
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+}
+.preview-bar .m,
+.preview-bar .lnk {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+.preview-bar .lnk {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .art-cover img {
+    aspect-ratio: 4/3;
+  }
+  .art {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .art-aside {
+    position: relative;
+    top: 0;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol {
+    font-size: var(--tx);
+  }
+  .prose .lead {
+    font-size: var(--tx-m);
+  }
+  .prose .lead::first-letter {
+    font-size: 76px;
+  }
+  .pull blockquote {
+    font-size: var(--tx-l);
+  }
+  .art-gal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art-gal .wide {
+    grid-column: auto;
+  }
+  /* Aj hlavička: v návrhu mobilné pravidlo prebije `th { font-size: 11px }`. */
+  .results th,
+  .results td {
+    font-size: 15px;
+  }
+  .art-nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .art-nav a + a {
+    border-top: 1px solid var(--line);
+  }
+  .art-nav .art-nav-next {
+    grid-column: auto;
+    text-align: left;
+    align-items: flex-start;
+  }
+}

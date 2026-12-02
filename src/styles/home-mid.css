@@ -1,0 +1,381 @@
+/* Homepage — stred: 02 hárok, 03 zápasníci, 04 časová os, 05 klubový poriadok.
+   Importujú ho komponenty components/home/{ContactSheet,Lineup,Timeline,ClubRules}.
+   gg.css+ inline štýly
+Výsledná varianta: mint (frame popisky, linky časovej osi). */
+
+/* ---------- Hlavička sekcií 02–04 (inline štýly návrhu) ---------- */
+.mid-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-bottom: 44px;
+}
+.mid-head--sheet {
+  margin-bottom: 48px;
+}
+.mid-head-t {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.mid-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 400px;
+  align-items: flex-start;
+}
+.mid-head-p {
+  font-size: var(--tx);
+  line-height: 1.5;
+  color: var(--mute);
+  max-width: 400px;
+}
+
+/* ---------- 02 Zo zápasov — kontaktný hárok ---------- */
+.wrap.sheet-sec {
+  padding-top: 160px;
+  padding-bottom: 130px;
+}
+/* Hárok ide od okraja po okraj okna (2026-11-15), políčka lícujú s obsahom .wrap. Presah za
+   okno orezáva overflow-x: clip na .gg. */
+.sheet {
+  background: #060606;
+  margin-inline: calc(50% - 50vw);
+  border-block: 1px solid var(--line);
+  padding: 28px var(--edge-vw) 32px;
+}
+.sprock {
+  height: 9px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 14px,
+    rgba(236, 231, 221, 0.13) 14px 26px
+  );
+  margin: 0 0 14px;
+}
+.sprock.sprock--end {
+  margin: 16px 0 0;
+}
+.film {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+.frame {
+  position: relative;
+  margin: 0;
+}
+.frame .pic {
+  overflow: hidden;
+}
+.frame img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  filter: brightness(0.82);
+  transition:
+    transform 0.6s var(--ease-out-gg),
+    filter 0.6s ease;
+}
+.frame:hover img {
+  transform: scale(1.06);
+  filter: brightness(1);
+}
+.frame .m {
+  color: var(--mint-dim);
+  font-size: 11px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+/* Krúžok ceruzkou — statický nakreslený stav (dashoffset 0); kreslenie 1 → 0. */
+.loop {
+  position: absolute;
+  inset: -16px -20px -6px -20px;
+  width: calc(100% + 40px);
+  height: calc(100% + 22px);
+  overflow: visible;
+  pointer-events: none;
+}
+.loop path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.tick {
+  position: absolute;
+  top: -22px;
+  right: -12px;
+  font-family: var(--f-mono);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  transform: rotate(-6deg);
+}
+
+/* ---------- 03 Zápasníci ---------- */
+.wrap.lineup-sec {
+  padding-top: 40px;
+  padding-bottom: 140px;
+}
+/* Tri veľké portréty v rade (2026-11-15; návrh mal 6 úzkych kariet). */
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px 24px;
+}
+.fighter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fighter .d {
+  margin-top: 4px;
+}
+.fighter .pic {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  /* Portréty z garáže sú tmavé. Filter je na obale, nie na <img> — ten patrí animácii develop. */
+  filter: brightness(1.22) contrast(1.04);
+}
+.fighter img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transition: transform 0.8s var(--ease-out-gg);
+}
+.fighter:hover img {
+  transform: scale(1.05);
+}
+.fighter:hover .d {
+  color: #fff;
+}
+.fighter-no {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  background: rgba(12, 12, 11, 0.8);
+  padding: 4px 8px;
+}
+.fighter-tag {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: rgba(12, 12, 11, 0.8);
+}
+
+/* ---------- 04 Časová os ---------- */
+.tl-sec {
+  padding-top: 40px;
+  padding-bottom: 120px;
+}
+.tl-arrows {
+  display: flex;
+  gap: 10px;
+}
+.arrow {
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.16s ease;
+}
+.arrow:hover {
+  border-color: var(--accent);
+  background: rgba(237, 36, 58, 0.08);
+}
+.arrow:active {
+  transform: scale(0.94);
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+}
+.tl {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 10px var(--edge) 44px;
+  /* Odchýlka: návrh bez scroll-padding prichytí 1. položku k okraju (scrollLeft 40 hneď po
+     načítaní, natočená fotka orezaná o 4,5 px). Snap rešpektuje bočný padding. */
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a36 transparent;
+}
+/* Focus z klávesnice na posuvnom zozname — dnu, sekcia orezáva pretečenie. */
+.tl:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: -2px;
+}
+.tl-item {
+  flex: 0 0 330px;
+  scroll-snap-align: start;
+}
+.tl-item:nth-child(odd) .print {
+  transform: rotate(-1.2deg);
+}
+.tl-item:nth-child(even) .print {
+  transform: rotate(1deg);
+}
+.tl-item:hover .print {
+  transform: rotate(0) translateY(-6px);
+}
+.tl-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0 14px;
+}
+.tl-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(156, 197, 176, 0.55); /* mint ako linka; červená je len posledná bodka */
+  flex: none;
+}
+.tl-now .tl-dot {
+  background: var(--accent);
+}
+.tl-line .rule {
+  flex: 1;
+  background: rgba(156, 197, 176, 0.35); /* mint linka */
+}
+.tl-item .tl-title {
+  margin-top: 6px;
+}
+.tl-item .tl-text {
+  font-size: var(--tx);
+  line-height: 1.5;
+  color: var(--text-soft);
+  margin-top: 10px;
+}
+.tl-now .tl-dot {
+  box-shadow: 0 0 0 0 rgba(237, 36, 58, 0.6);
+  animation: nowPulse 1.8s ease-out infinite;
+}
+@keyframes nowPulse {
+  to {
+    box-shadow: 0 0 0 14px rgba(237, 36, 58, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- 05 Klubový poriadok ---------- */
+.wrap.man-sec {
+  padding-top: 60px;
+  padding-bottom: 150px;
+}
+.man {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+.man-side {
+  position: sticky;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.man-fig {
+  margin: 0;
+  position: relative;
+}
+.man-fig img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.man-fig figcaption.m {
+  color: var(--mute);
+  margin-top: 10px;
+}
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.rules li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.rules p {
+  font-size: var(--tx-l);
+  line-height: 1.38;
+}
+
+/* ---------- Tablet 761–1023 px: užšie medzery medzi portrétmi ---------- */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .lineup {
+    gap: 28px 14px;
+  }
+}
+
+/* ---------- Mobil (≤ 760 px) ---------- */
+@media (max-width: 760px) {
+  .film {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .sheet {
+    padding-block: 16px 18px;
+  }
+  .lineup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+  .tl {
+    padding-bottom: 36px;
+    gap: 18px;
+  }
+  .tl-item {
+    flex-basis: 260px;
+  }
+  .man {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .man-side {
+    position: relative;
+    top: 0;
+  }
+  .rules li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 14px;
+    padding: 18px 0;
+  }
+  .rules p {
+    font-size: var(--tx);
+  }
+}

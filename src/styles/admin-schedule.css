@@ -1,0 +1,334 @@
+/*
+ * Týždenný pohľad na rozvrh v admine (src/components/admin/schedule/). Farby a tiene len z tokenov kitu,
+ * štítky kategórií sú `.kit-pill` z kitu.
+ */
+
+/*
+ * --- Prepisy interných tried Payloadu (po upgrade Payloadu skontrolovať) ---
+ * V režime Týždeň nemajú tabuľka, „Bez výsledkov“, prázdny stav kitu, hľadanie, Stĺpce, Filtre a stránkovanie
+ * zmysel. Selektor má vyššiu špecifickosť než pravidlá kitu (`.kit-list > .collection-list …`,
+ * `display: contents`), lebo poradie načítania tohto súboru a CSS kitu nie je zaručené.
+ */
+.kit-list.gg-schedule-list[data-view='week']
+  > .collection-list
+  > .collection-list__wrap
+  :is(
+    .list-controls,
+    .table,
+    .no-results,
+    .kit-empty,
+    .page-controls,
+    .collection-list__page-info,
+    .per-page
+  ) {
+  display: none;
+}
+
+.kit-list.gg-schedule-list[data-view='week'] > .collection-list .kit-list-toolbar {
+  padding-right: 0;
+}
+/* --- koniec prepisov Payloadu --- */
+
+/* ---------- Mriežka týždňa ---------- */
+.gg-week {
+  display: grid;
+  /* 140 px: 7 stĺpcov sa zmestí aj s otvoreným menu na 1440 px, užšie okno posúva do strany */
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.gg-week__day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.gg-week__day[data-today] {
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
+}
+
+.gg-week__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 4px 4px;
+}
+
+.gg-week__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.gg-week__today {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gg-week__count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.gg-week__slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Karta termínu ---------- */
+.gg-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gg-slot:hover {
+  border-color: var(--line-3);
+}
+
+.gg-slot:focus-visible,
+.gg-week__add:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-ring);
+}
+
+.gg-slot__time {
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gg-slot__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.gg-slot__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.gg-slot__trainer {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.gg-slot__trainer.is-empty {
+  color: var(--muted-2);
+  font-style: italic;
+}
+
+.gg-slot__note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.gg-week__add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  border: 1px dashed var(--line-dash);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.gg-week__add:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* ---------- Mobil: dni pod sebou, hlavička dňa ostáva pri posúvaní hore ---------- */
+@media (max-width: 768px) {
+  .gg-week {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    overflow: visible;
+  }
+
+  .gg-week__day {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .gg-week__day[data-today] {
+    background: transparent;
+  }
+
+  .gg-week__head {
+    /* hlavička adminu sa neposúva s obsahom, preto top: 0; pozadie = panel obsahu */
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 2px;
+    background: var(--surface);
+  }
+
+  .gg-slot {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .gg-slot__time {
+    grid-row: 1 / span 3;
+    padding-top: 1px;
+  }
+}
+
+/* ---------- Akcie rozvrhu v riadku nástrojov (Nový rozvrh / Zrušiť pripravovaný) ---------- */
+.gg-schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.gg-schedule-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.gg-schedule-action:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-ring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gg-schedule-action:hover {
+    background: var(--hover);
+  }
+}
+
+/* ---------- Dialóg (karta, hlavička a pätička sú `.kit-publish` z kitu) ---------- */
+.gg-schedule-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gg-schedule-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gg-schedule-dialog__field input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-field);
+  color: var(--ink);
+  font: 400 14px/1 var(--font-ui);
+  color-scheme: light dark;
+}
+
+.gg-schedule-dialog__line {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.gg-schedule-dialog__error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.kit-publish__confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kit-publish__confirm.gg-schedule-dialog__danger {
+  background: var(--danger-solid);
+}
+
+@media (max-width: 768px) {
+  .gg-schedule-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-publish__confirm.gg-schedule-dialog__danger:hover {
+    background: var(--danger-solid);
+    filter: brightness(0.92);
+  }
+
+  .kit-publish__confirm:disabled:hover {
+    background: var(--accent);
+  }
+}

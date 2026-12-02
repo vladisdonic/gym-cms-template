@@ -1,0 +1,158 @@
+/*
+ * Lišta neuložených zmien a stav uloženia, src/unsaved/.
+ * Lišta: návrh (plávajúca vnizu v strede, --inverse);
+ * stav: návrh („Uložené automaticky“, 12 px --muted-2). Pohyb ako .cms-toast.
+ */
+
+.kit-unsaved {
+  position: fixed;
+  z-index: 29; /* nad obsahom, pod dialógmi a zásuvkami Payloadu (.payload__modal-container: 30) */
+  bottom: var(--kit-unsaved-offset, 20px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--r-3);
+  background: var(--inverse);
+  box-shadow: var(--shadow-bar);
+  color: var(--on-inverse);
+  font: 500 13.5px/1.2 var(--font-ui);
+  translate: -50% 0;
+  transition:
+    opacity var(--dur-toast) var(--ease-out),
+    translate var(--dur-toast) var(--ease-out);
+}
+
+@starting-style {
+  .kit-unsaved {
+    opacity: 0;
+    translate: -50% 100%;
+  }
+}
+
+/* Na počítači stred hlavnej plochy, nie okna (otvorený bočný panel má 264 px) */
+@media (min-width: 769px) {
+  body:has(.template-default--nav-open) .kit-unsaved {
+    left: calc(50% + var(--nav-width) / 2);
+  }
+}
+
+.kit-unsaved__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-round);
+  background: var(--on-inverse-warn);
+}
+
+.kit-unsaved__text {
+  white-space: nowrap;
+}
+
+.kit-unsaved button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-2);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kit-unsaved__discard {
+  background: transparent;
+  color: var(--on-inverse-muted);
+}
+
+.kit-unsaved__save {
+  background: var(--surface);
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+.kit-unsaved__kbd {
+  color: var(--muted-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kit-unsaved button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.kit-unsaved button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-unsaved__discard:not(:disabled):hover {
+    background: var(--inverse-line);
+    color: var(--on-inverse);
+  }
+}
+
+/*
+ * Posledné pole a „+ …“ nezakryje lišta. Atribút
+ * nastaví UnsavedBar, kým je lišta zobrazená (lacnejšie ako :has() na celej stránke).
+ */
+html[data-kit-unsaved] :is(.collection-edit, .global-edit) {
+  padding-bottom: 80px;
+}
+
+/* Notifikácie (Sonner, Pohyb) nad lištou — na mobile majú celú šírku a lištu by zakryli */
+html[data-kit-unsaved] [data-sonner-toaster][data-y-position='bottom'] {
+  bottom: calc(var(--kit-unsaved-offset, 20px) + 60px);
+}
+
+@media (max-width: 768px) {
+  .kit-unsaved {
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .kit-unsaved__kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .kit-unsaved {
+      translate: -50% 0;
+    }
+  }
+}
+
+/*
+ * Stav uloženia: len v hlavičke kitu (dokumenty bez nej, napr. používatelia, ho nemajú),
+ * za drobčekmi a stavom (`order`), ustúpi prvý (orezanie); na mobile nie je.
+ */
+.kit-save-state {
+  display: none;
+}
+
+.doc-controls:has(.kit-doc-header) .kit-save-state {
+  flex: 1 1000 auto; /* pri nedostatku miesta ustúpi celý skôr než názov */
+  order: -1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 769px) {
+  .doc-controls:has(.kit-doc-header) .kit-save-state {
+    display: block;
+  }
+}

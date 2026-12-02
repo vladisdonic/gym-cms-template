@@ -1,0 +1,55 @@
+/* Gym Starter — dizajnové tokeny.
+   Jediný breakpoint návrhu: @media (max-width: 760px). */
+:root {
+  --ink: #0c0c0b;
+  --ink2: #141412;
+  --bone: #ece7dd;
+  --mute: #9c978d;
+  --line: rgba(236, 231, 221, 0.16);
+  --accent: #ed243a;
+  --accent-hover: #c81a2e;
+  /* Kontrast WCAG AA. --accent (#ed243a) ostáva pre logo, čísla,
+     krúžky, trasy a čiary. */
+  --accent-solid: #e3213a; /* pozadie pod bielym textom (.btn-solid, vstupenka .hl) — 4,62 : 1 */
+  --accent-on-paper: #c81a2e; /* červený text na papieri (--bone) — 4,68 : 1 */
+  --accent-on-ink2: #f03346; /* červený text na --ink2 (eyebrow kvízu) — 4,63 : 1 */
+  --accent-on-glow: #f24453; /* červený text na forest glow (eyebrow „Kde nás nájdete“) — ≥ 4,53 : 1 aj na vrchole */
+  --mint: #9cc5b0;
+  --mint-dim: #7fa894;
+  --paper-ink: #3a3834; /* mono text na papieri (print, plagát, vstupenka) */
+  --frame-ink: #77736b; /* popisky políčok filmu */
+  --text-soft: #d6d0c5;
+  --text-soft2: #ddd7cc;
+  --text-cap: #cfc9be;
+  --text-prose: #e2dcd1;
+  --forest: rgba(18, 52, 36, 0.55);
+  --forest2: rgba(18, 52, 36, 0.5);
+  --forest3: rgba(18, 52, 36, 0.45);
+  --wrap: 1360px;
+  --gutter: 40px;
+  --ease-out-gg: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --line-strong: rgba(236, 231, 221, 0.3);
+  --ink-ghost: #1c1c1a; /* dekoratívne slová v pozadí (hero, pätička) */
+  /* Jedna ľavá hrana (2026-11-15): nav, hero, kapitoly aj časová os lícujú s obsahom .wrap.
+     --edge pre prvky cez celú šírku rodiča (% = šírka rodiča, bez scrollbaru), --edge-vw tam,
+     kde rodič nie je na celú šírku okna. */
+  --edge: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+  --edge-vw: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  /* Veľkosti textu (docs/type-scale.md). */
+  --tx-s: 17px;
+  --tx: 19px;
+  --tx-m: 21px;
+  --tx-l: 24px;
+  /* Filmové zrno cez veľké zábery — zjednocuje ostré fotky so zväčšenými zábermi z videa. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.5 0 0 0 -.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nav-h: 88px;
+  /* Nav: hamburger ≤ 1023 px, desktop od 1024 px — media queries nevedia var,
+     hodnota je napísaná v layout.css a NAV_DESKTOP_MIN (src/lib/nav.ts). */
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 18px;
+    --nav-h: 72px;
+  }
+}

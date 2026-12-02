@@ -1,0 +1,368 @@
+/*
+ * Dialóg publikovania — návrh . Triedy kit-publish* sú z
+ * src/publish/PublishButton.tsx (natívny <dialog> so showModal: fokus, Esc, pozadie).
+ * Naplánovanie nie je. Farby len cez tokeny.
+ */
+
+/* Obal tlačidla Payloadu v lište dokumentu (rozmery tlačidla sú v edit.css) */
+.kit-publish-btn {
+  display: contents;
+}
+
+/* Dialóg: 520 px, 96 px od hornej hrany, pozadie --scrim */
+.kit-publish {
+  width: calc(100% - 32px);
+  max-width: 520px;
+  max-height: calc(100vh - 112px);
+  margin: 96px auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.kit-publish::backdrop {
+  background: var(--scrim);
+}
+
+.kit-publish__card {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  overflow: auto;
+  border-radius: var(--r-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-modal);
+  font: 400 14px/1.5 var(--font-ui);
+}
+
+.kit-publish__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 20px 0;
+}
+
+.kit-publish__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kit-publish__title {
+  margin: 0;
+  color: var(--ink);
+  font: 600 18px/1.3 var(--font-ui);
+  letter-spacing: -0.01em;
+}
+
+.kit-publish__subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.kit-publish__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.kit-publish__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.kit-publish__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px 20px 20px;
+}
+
+/* Kontrola pred publikovaním */
+.kit-publish__checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kit-publish__eyebrow {
+  margin: 0;
+  color: var(--muted-2);
+  font: 600 12px/1.4 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kit-publish__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  overflow: hidden;
+}
+
+.kit-publish__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.kit-publish__check + .kit-publish__check {
+  border-top: 1px solid var(--line-soft);
+}
+
+.kit-publish__check--warn {
+  background: var(--warn-bg);
+}
+
+.kit-publish__check-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.kit-publish__check--warn .kit-publish__check-label {
+  color: var(--warn-fg);
+}
+
+.kit-publish__check-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-round);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.kit-publish__check-icon svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kit-publish__check-icon--warn {
+  background: var(--dot-warn);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kit-publish__fix {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--warn-fg);
+  font: 600 13px/1.4 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.kit-publish__note {
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+/* Zmeny oproti verzii na webe */
+.kit-publish__diff {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-3);
+  background: var(--ground);
+}
+
+.kit-publish__diff svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kit-publish__diff-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.kit-publish__diff-text strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.kit-publish__compare {
+  flex: none;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Päta: Zrušiť a hlavné tlačidlo s ⌘↵ */
+.kit-publish__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+
+.kit-publish__cancel,
+.kit-publish__confirm {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin: 0;
+  border-radius: var(--r-2);
+  font: 500 13.5px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.kit-publish__cancel {
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.kit-publish__confirm {
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-btn);
+}
+
+.kit-publish__confirm kbd {
+  color: color-mix(in srgb, var(--on-accent) 80%, transparent);
+  font: 400 11px/1 var(--font-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kit-publish__close:hover,
+  .kit-publish__cancel:hover {
+    background: var(--hover);
+  }
+
+  .kit-publish__confirm:hover {
+    background: var(--accent-hover);
+  }
+
+  .kit-publish__compare:hover {
+    text-decoration: underline;
+  }
+}
+
+.kit-publish :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .kit-publish {
+    margin-top: 48px;
+    max-height: calc(100vh - 64px);
+  }
+
+  .kit-publish__confirm kbd {
+    display: none;
+  }
+}
+
+/*
+ * Pohyb: opacity a scale 250 ms, ease-out; dialóg
+ * odchádza rovnakou cestou (display/overlay allow-discrete — bez podpory sa zavrie hneď).
+ * Obmedzený pohyb: len prelínanie.
+ */
+.kit-publish,
+.kit-publish::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--dur-modal) var(--ease-out),
+    overlay var(--dur-modal) allow-discrete,
+    display var(--dur-modal) allow-discrete;
+}
+
+.kit-publish[open],
+.kit-publish[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .kit-publish[open],
+  .kit-publish[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kit-publish {
+    scale: 0.96;
+    transition:
+      opacity var(--dur-modal) var(--ease-out),
+      scale var(--dur-modal) var(--ease-out),
+      overlay var(--dur-modal) allow-discrete,
+      display var(--dur-modal) allow-discrete;
+  }
+
+  .kit-publish[open] {
+    scale: 1;
+  }
+
+  @starting-style {
+    .kit-publish[open] {
+      scale: 0.96;
+    }
+  }
+
+  .kit-publish__cancel:active,
+  .kit-publish__confirm:active {
+    scale: 0.97;
+  }
+
+  .kit-publish__cancel,
+  .kit-publish__confirm {
+    transition:
+      background-color 150ms ease,
+      scale var(--dur-press) var(--ease-out);
+  }
+}
