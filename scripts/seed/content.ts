@@ -515,7 +515,7 @@ export const globalData = (refs: Refs) => {
       zip: '000 00',
       city: 'Mesto',
     },
-    phone: { display: '+421 900 000 000', tel: '+421 900 000 000' },
+    phone: { display: '+421 900 000 000', tel: '+421900000000' },
     email: 'info@example.com',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Ulica+1+Mesto',
     // Súradnice sa doplnia v administrácii (používa ich JSON-LD).
