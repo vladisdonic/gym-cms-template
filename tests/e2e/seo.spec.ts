@@ -102,7 +102,7 @@ test('JSON-LD webu a klubu: WebSite + ExerciseGym s adresou, kontaktom a hodinam
   expect(web!.publisher).toEqual({ '@id': club!['@id'] })
   expect(club).toMatchObject({
     '@type': 'ExerciseGym',
-    telephone: '+421 900 000 000',
+    telephone: '+421900000000',
     email: 'info@example.com',
     address: {
       '@type': 'PostalAddress',
