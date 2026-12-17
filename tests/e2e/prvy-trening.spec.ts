@@ -47,7 +47,7 @@ test('obsah zo seedu, krok 02 čaká na výber, žiadny formulár ani chyby v ko
   await expect(page.locator('.book-lede')).toHaveText(
     'Bez registrácie a bez platenia. Vyber si tréning, príď o pár minút skôr a povedz trénerovi, že si tu prvýkrát.',
   )
-  await expect(page.locator('.book-alt .btn')).toHaveAttribute('href', 'tel:+421 900 000 000')
+  await expect(page.locator('.book-alt .btn')).toHaveAttribute('href', 'tel:+421900000000')
 
   await expect(card(page).locator('.book-q .m')).toHaveText([
     '01 — Kto ide trénovať?',

@@ -10,7 +10,7 @@ test.beforeEach(() => {
 
 const PAGES = [
   { path: '/', title: 'Gym Starter — Thajský box' },
-  { path: '/treningy', title: 'Tréningy a rozvrh thajského boxu v meste — Gym Starter' },
+  { path: '/treningy', title: 'Tréningy a rozvrh thajského boxu — Gym Starter' },
   { path: '/prvy-trening', title: 'Prvý tréning thajského boxu zdarma — Gym Starter' },
   { path: '/blog', title: 'Blog: zápasy a novinky z klubu — Gym Starter' },
   {
@@ -107,7 +107,7 @@ test('JSON-LD webu a klubu: WebSite + ExerciseGym s adresou, kontaktom a hodinam
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Ulica 1',
-      postalCode: '040 11',
+      postalCode: '000 00',
       addressLocality: 'Mesto',
       addressCountry: 'SK',
     },
