@@ -2,7 +2,6 @@
 
 > **English:** A ready-to-deploy website **and** CMS in a single Next.js app for martial-arts / fitness clubs (Muay Thai look). Built on Next.js App Router + Payload CMS 3 + Postgres, with optional Cloudflare R2 media. Club staff edit the schedule, pricing, blog, fighters, coaches and SEO in the admin, not in code. Includes a reusable Payload admin kit and an MCP server package so AI assistants can manage content safely. All demo content is fictional. Docs below are in Slovak; MIT licensed.
 
-
 Hotová šablóna webu pre bojový klub (Muay Thai štýl, tmavý „heritage“ vzhľad) **aj s redakčným systémom v jednej aplikácii**. Web a administrácia bežia v jednom projekte: [Next.js](https://nextjs.org) (App Router) + [Payload CMS 3](https://payloadcms.com), Postgres a voliteľne Cloudflare R2 na médiá. Všetko, čo klub mení (rozvrh, cenník, články, zápasníci, tréneri, kontakty, SEO), sa upravuje v administrácii, nie v kóde.
 
 Obsah v šablóne je **fiktívny** (názvy, osoby, adresy, fotky sú vygenerované ukážky). Po nasadení ho prepíšete v administrácii.

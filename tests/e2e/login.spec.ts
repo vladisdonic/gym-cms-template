@@ -5,12 +5,14 @@ import { expect, test } from '@playwright/test'
 
 test('prihlásenie: Zobraziť heslo prepne pole a vydrží písanie', async ({ page }) => {
   await page.goto('/admin/login')
-  // Bez používateľa v DB presmeruje Payload na vytvorenie prvého účtu (ako v smoke.spec.ts)
+  // Bez používateľa v DB presmeruje Payload na vytvorenie prvého účtu (ako v smoke.spec.ts).
+  // Presmerovanie príde až po načítaní, preto najprv počkáme na jednu z dvoch obrazoviek.
+  const toggle = page.getByRole('button', { name: 'Zobraziť heslo' })
+  await expect(toggle.or(page.locator('.create-first-user'))).toBeVisible({ timeout: 60_000 })
   test.skip(page.url().includes('create-first-user'), 'DB bez používateľa')
   const password = page.locator('#field-password')
   await password.fill('tajne-heslo')
 
-  const toggle = page.getByRole('button', { name: 'Zobraziť heslo' })
   await expect(password).toHaveAttribute('type', 'password')
   await toggle.click()
   await expect(password).toHaveAttribute('type', 'text')
