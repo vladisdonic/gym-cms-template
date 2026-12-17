@@ -137,7 +137,7 @@ describe('seed', () => {
     expect(report.trainings).toEqual({ created: 0, updated: 8, skipped: 0 })
     expect(training.description).toBe(TRAININGS[0].description)
     expect((fake.globals.get('home') as { hero: { title: string } }).hero.title).toBe(
-      'Thajský box.\nOd roku 2015\nv tvojom meste.',
+      'Thajský box.\nOd roku 2015\nv meste.',
     )
   })
 

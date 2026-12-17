@@ -33,6 +33,8 @@ export const SEO_TEXTS = {
     'Vyber si termín a príď na prvý tréning Muay Thai zadarmo. Bez registrácie a bez platenia, stačí prísť o pár minút skôr.',
   blogTitle: 'Blog: zápasy a novinky z klubu',
   blog: 'Reportáže zo zápasov, novinky z telocvične a rady pre začiatočníkov v thajskom boxe z klubu Gym Starter.',
+  featuredPost:
+    'Reportáž zo zápasového večera v thajskom boxe: od bandážovania rúk v šatni cez ring až po posledný gong. Fotky a výsledky.',
 } as const
 
 /** Platnosť rozvrhu. */
@@ -343,6 +345,7 @@ export const postData = (refs: Refs): RequiredDataFromCollectionSlug<'posts'>[] 
     category: 'zapasy',
     publishedAt: '2026-10-03T12:00:00.000+02:00',
     featured: true,
+    seo: { description: SEO_TEXTS.featuredPost },
     excerpt:
       '[Ukážka] Sobotný večer patril thajskému boxu. Boli sme pri tom celý čas, od bandážovania rúk až po posledný gong.',
     lead: '[Ukážka] Sobotný večer patril thajskému boxu. Boli sme pri tom celý čas, od bandážovania rúk v šatni až po posledný gong.',
@@ -544,7 +547,7 @@ export const globalData = (refs: Refs) => {
   const home: GlobalData<'home'> = {
     hero: {
       eyebrow: 'Gym Starter · Muay Thai · Mesto · Od septembra 2015',
-      title: 'Thajský box.\nOd roku 2015\nv tvojom meste.',
+      title: 'Thajský box.\nOd roku 2015\nv meste.',
       lede: 'Pre deti, mládež aj dospelých. Prvý tréning máš zadarmo, stačí prísť.',
       ctaLabel: 'Prvý tréning zdarma',
       thai: 'มวยไทย',
